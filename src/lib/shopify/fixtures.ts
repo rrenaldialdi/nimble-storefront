@@ -1,5 +1,5 @@
 import { deriveAttributes } from '@/lib/taxonomy';
-import type { Collection, Product, ProductSummary } from './types';
+import type { Collection, Product, ProductSummary, SizeChart } from './types';
 
 /**
  * Development fixtures.
@@ -31,6 +31,34 @@ function idr(amount: number) {
   return { amount, currencyCode: 'IDR' };
 }
 
+/**
+ * The brand's care copy, read from its own Shopee listings. Identical across
+ * products, so it lives once here. In Shopify it belongs in the `nimble.care`
+ * metafield, set per product.
+ */
+const CARE_ID = [
+  'Tidak disarankan dimasukkan ke dalam mesin cuci atau disikat kasar.',
+  'Pencucian hanya dengan hand wash, tidak dicampur dengan pakaian warna lain.',
+  'Dilarang disetrika.',
+];
+
+/** The brand states this tolerance on every listing. */
+const TOLERANCE = '±1–3 cm';
+
+/** Measured chart from the Agile 3" Race Shorts listing. Real numbers. */
+const RACE_SHORT_CHART: SizeChart = {
+  columns: ['Lebar', 'Panjang Bawahan'],
+  unit: 'cm',
+  rows: [
+    { size: 'XS', measurements: { Lebar: 34, 'Panjang Bawahan': 25 } },
+    { size: 'S', measurements: { Lebar: 35, 'Panjang Bawahan': 26 } },
+    { size: 'M', measurements: { Lebar: 38, 'Panjang Bawahan': 29 } },
+    { size: 'L', measurements: { Lebar: 41, 'Panjang Bawahan': 32 } },
+    { size: 'XL', measurements: { Lebar: 43, 'Panjang Bawahan': 34 } },
+  ],
+  tolerance: TOLERANCE,
+};
+
 interface FixtureSeed {
   handle: string;
   title: string;
@@ -43,6 +71,11 @@ interface FixtureSeed {
   colorCode: string;
   skuCategory: string;
   skuSeries: string;
+  fabric?: string;
+  composition?: string;
+  sizeChart?: SizeChart;
+  /** Null stock means Shopify is not tracking it, which is not the same as zero. */
+  stock?: number;
 }
 
 /**
@@ -63,11 +96,14 @@ const SEEDS: FixtureSeed[] = [
     price: 375_000,
     tags: ['cat:shorts', 'gender:unisex', 'inseam:3', 'use:race', 'color:black', 'series:agile'],
     productType: 'Shorts',
-    sizes: ['S', 'M', 'L', 'XL'],
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
     color: 'Black',
     colorCode: 'BLK',
     skuCategory: 'SHT',
     skuSeries: 'AGL3',
+    fabric: 'Parasut, recycled polyester',
+    sizeChart: RACE_SHORT_CHART,
+    stock: 11,
   },
   {
     handle: 'agile-3-race-shorts-grey',
@@ -76,11 +112,13 @@ const SEEDS: FixtureSeed[] = [
     price: 375_000,
     tags: ['cat:shorts', 'gender:unisex', 'inseam:3', 'use:race', 'color:grey', 'series:agile'],
     productType: 'Shorts',
-    sizes: ['S', 'M', 'L', 'XL'],
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
     color: 'Grey',
     colorCode: 'GRY',
     skuCategory: 'SHT',
     skuSeries: 'AGL3',
+    fabric: 'Parasut, recycled polyester',
+    sizeChart: RACE_SHORT_CHART,
   },
   {
     handle: 'agile-2in1-shorts-black',
@@ -154,11 +192,14 @@ const SEEDS: FixtureSeed[] = [
     price: 350_000,
     tags: ['cat:tights', 'gender:womens', 'use:training', 'color:cream', 'series:movn'],
     productType: 'Tights',
-    sizes: ['XS', 'S', 'M', 'L'],
+    sizes: ['XS', 'S', 'M'],
     color: 'Cream',
     colorCode: 'CRM',
     skuCategory: 'TGT',
     skuSeries: 'MOVB',
+    fabric: 'Dry Fit, Parasut, Poliester',
+    composition: '80% Nylon, 20% Spandex',
+    stock: 2,
   },
   {
     handle: 'movn-socks',
@@ -194,8 +235,12 @@ function buildProduct(seed: FixtureSeed): Product {
     sku: `NMB-${seed.skuCategory}-${seed.skuSeries}-${seed.colorCode}-${size}`,
     title: size,
     // One size deliberately sold out so empty and disabled states are exercised.
+    // One size is deliberately sold out so the disabled state is exercised.
     availableForSale: !(index === 1 && seed.sizes.length > 3),
-    quantityAvailable: index === 1 && seed.sizes.length > 3 ? 0 : 12 - index,
+    quantityAvailable:
+      index === 1 && seed.sizes.length > 3
+        ? 0
+        : Math.max(1, Math.floor((seed.stock ?? 12) / seed.sizes.length)),
     price: idr(seed.price),
     compareAtPrice: null,
     selectedOptions: [
@@ -235,6 +280,10 @@ function buildProduct(seed: FixtureSeed): Product {
     priceRange: { min: idr(seed.price), max: idr(seed.price) },
     tags: seed.tags,
     productType: seed.productType,
+    fabric: seed.fabric ?? null,
+    composition: seed.composition ?? null,
+    care: CARE_ID,
+    sizeChart: seed.sizeChart ?? null,
     attributes: deriveAttributes({
       tags: seed.tags,
       productType: seed.productType,

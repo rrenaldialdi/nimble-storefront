@@ -114,3 +114,57 @@ Configure Shopify checkout branding (logo, colours, typography) under Settings �
 Checkout. It will not match the site exactly. Set that expectation with the
 client early; "why does checkout look different" is a conversation worth having
 before launch rather than after.
+
+## 5. Channel pricing — a decision nobody has made yet
+
+Read from both live shops on 28 November 2026. The same garment is listed at
+different prices on each marketplace:
+
+| Product                             | Tokopedia | Shopee    | Gap     |
+| ----------------------------------- | --------- | --------- | ------- |
+| Agile 3" Race Shorts (Black / Grey) | Rp375.000 | Rp355.000 | −20.000 |
+| Agile 2in1 Shorts (Black / Grey)    | Rp399.000 | Rp379.000 | −20.000 |
+| Movn 5" Shorts Black                | Rp369.000 | Rp349.000 | −20.000 |
+| Agile Longsleeve Tee                | Rp349.000 | Rp329.000 | −20.000 |
+| Movn Biker Short Women              | Rp350.000 | Rp330.000 | −20.000 |
+| Movn Socks                          | Rp135.000 | Rp135.000 | —       |
+
+Shopee is a flat Rp20.000 cheaper on everything except socks, and carries
+stacked store vouchers (8% and 20%) on top.
+
+**So what does the website charge?** Nobody has decided, and it cannot be
+deferred to launch week:
+
+- Match the higher price and the site is the most expensive place to buy, while
+  being the only channel with no marketplace protection to justify it.
+- Match the lower price and every marketplace sale costs margin that the site's
+  lower fees were supposed to recover.
+- Price below both and the marketplaces become showrooms. That is the usual
+  direct-to-consumer play, and it is a strategy decision for the client, not a
+  default.
+
+Fixtures currently carry the Tokopedia price, as the undiscounted list price.
+It is a placeholder for this decision, not an answer to it.
+
+**Also worth raising:** the Shopee shop lists **39 products**. Both shop
+front pages show roughly ten. Whatever the website launches with, the real
+catalogue is several times the size of what was captured here, and every one of
+those products needs the SKU convention applied before Desty can sync it.
+
+## 6. What the listings gave us
+
+Pulled from the brand's own Shopee listings, now in the fixtures:
+
+- **Real size runs, which differ per product.** Agile 3" Race Shorts runs
+  XS–XL; the women's Movn Biker Short runs XS–M only. Assuming one size run
+  across a catalogue is how a storefront ends up offering sizes that do not
+  exist.
+- **A real measurement chart** (width and leg length in cm per size), now
+  rendered on the product page.
+- **Fabric and composition** — "Parasut, recycled polyester" on the race short,
+  "80% Nylon, 20% Spandex" on the biker short.
+- **The brand's own care copy and its stated ±1–3 cm production tolerance.**
+- **Stock levels are low**: 11 units across five sizes on the best-selling
+  short, 2 on the biker short. Worth confirming whether that is real scarcity
+  or marketplace display, because it changes how hard the site should push
+  low-stock messaging.

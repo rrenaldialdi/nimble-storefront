@@ -89,6 +89,19 @@ const PRODUCT_FRAGMENT = /* GraphQL */ `
         ...VariantFields
       }
     }
+    # Structured product facts. Namespace and keys are fixed in docs/TAXONOMY.md.
+    metafields(
+      identifiers: [
+        { namespace: "nimble", key: "fabric" }
+        { namespace: "nimble", key: "composition" }
+        { namespace: "nimble", key: "care" }
+        { namespace: "nimble", key: "size_chart" }
+      ]
+    ) {
+      key
+      value
+      type
+    }
   }
 `;
 

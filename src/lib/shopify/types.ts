@@ -48,6 +48,28 @@ export interface ProductOption {
   values: string[];
 }
 
+/** One row of a garment's measurement table. */
+export interface SizeChartRow {
+  size: string;
+  /** Column label -> measurement. Unit is carried on the chart, not per cell. */
+  measurements: Record<string, number>;
+}
+
+/**
+ * A garment's measurement table.
+ *
+ * Per product, not per category. The brand's own charts differ by cut — its
+ * shorts are measured on width and leg length, which does not transfer to a
+ * singlet — so a shared per-category chart would be wrong more often than right.
+ */
+export interface SizeChart {
+  columns: string[];
+  unit: 'cm';
+  rows: SizeChartRow[];
+  /** The brand states a production tolerance. Hiding it invites returns. */
+  tolerance: string | null;
+}
+
 export interface Product {
   id: string;
   handle: string;
@@ -66,6 +88,13 @@ export interface Product {
   productType: string;
   /** Structured attributes lifted out of tags and metafields. See lib/taxonomy.ts. */
   attributes: ProductAttributes;
+  /** Fabric as the brand words it, e.g. 'Parasut, recycled polyester'. */
+  fabric: string | null;
+  /** Fibre breakdown, e.g. '80% Nylon, 20% Spandex'. */
+  composition: string | null;
+  /** Care instructions, one per line. */
+  care: string[];
+  sizeChart: SizeChart | null;
   updatedAt: string;
   seo: { title: string; description: string };
 }

@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import { ProductPurchase } from '@/components/commerce/ProductPurchase';
+import { SizeGuide } from '@/components/commerce/SizeGuide';
 import { isLocale, LOCALES, LOCALE_TAGS, localePath, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { getProduct, listAllProductHandles } from '@/lib/shopify';
@@ -93,6 +94,15 @@ export default async function ProductPage({
   if (attributes.gender) {
     specs.push({ label: dict.product.gender, value: dict.gender[attributes.gender] });
   }
+  if (product.fabric) {
+    specs.push({ label: locale === 'id' ? 'Bahan' : 'Fabric', value: product.fabric });
+  }
+  if (product.composition) {
+    specs.push({
+      label: locale === 'id' ? 'Komposisi' : 'Composition',
+      value: product.composition,
+    });
+  }
   const firstSku = product.variants.find((variant) => variant.sku)?.sku;
   if (firstSku) {
     specs.push({ label: dict.product.sku, value: firstSku.replace(/-[A-Z0-9]{1,4}$/, '') });
@@ -132,6 +142,8 @@ export default async function ProductPage({
 
           <ProductPurchase product={product} dict={dict} />
 
+          {product.sizeChart && <SizeGuide chart={product.sizeChart} dict={dict} />}
+
           {specs.length > 0 && (
             <section className="mt-10">
               <h2 className="meta mb-1">{dict.product.specifications}</h2>
@@ -140,6 +152,23 @@ export default async function ProductPage({
                   <SpecRow key={spec.label} label={spec.label} value={spec.value} />
                 ))}
               </dl>
+            </section>
+          )}
+
+          {product.care.length > 0 && (
+            <section className="mt-10">
+              <h2 className="meta mb-2">{locale === 'id' ? 'Perawatan' : 'Care'}</h2>
+              <ul className="max-w-[60ch] list-none space-y-1.5">
+                {product.care.map((line, index) => (
+                  <li
+                    key={line}
+                    className="grid grid-cols-[1.75rem_1fr] text-[length:var(--text-meta)] text-[var(--color-ink-soft)]"
+                  >
+                    <span className="measure num">{String(index + 1).padStart(2, '0')}</span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 

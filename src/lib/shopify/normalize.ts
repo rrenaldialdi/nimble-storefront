@@ -8,6 +8,7 @@ import type {
   Product,
   ProductSummary,
   ProductVariant,
+  SizeChart,
 } from './types';
 
 /**
@@ -60,6 +61,61 @@ function normalizeVariant(raw: Raw, productTitle: string): ProductVariant {
   };
 }
 
+/**
+ * Metafields arrive as an array that is positionally aligned with the
+ * identifiers we asked for, with `null` in the slots that are unset. Indexing
+ * it by position is a trap; it is keyed here instead.
+ */
+function metafieldMap(nodes: Raw): Map<string, string> {
+  const map = new Map<string, string>();
+  if (!Array.isArray(nodes)) return map;
+  for (const node of nodes) {
+    if (node?.key && typeof node.value === 'string') map.set(node.key, node.value);
+  }
+  return map;
+}
+
+/**
+ * Parses the size chart metafield. Shopify stores JSON metafields as a string,
+ * and a merchandiser editing one by hand WILL eventually save something
+ * malformed, so a bad chart degrades to no chart rather than a 500.
+ */
+function parseSizeChart(value: string | undefined): SizeChart | null {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value) as Raw;
+    if (!Array.isArray(parsed?.rows) || !Array.isArray(parsed?.columns)) return null;
+    const rows = parsed.rows
+      .filter((row: Raw) => typeof row?.size === 'string' && row.measurements)
+      .map((row: Raw) => ({ size: row.size, measurements: row.measurements }));
+    if (rows.length === 0) return null;
+    return {
+      columns: parsed.columns.filter((c: unknown) => typeof c === 'string'),
+      unit: 'cm',
+      rows,
+      tolerance: typeof parsed.tolerance === 'string' ? parsed.tolerance : null,
+    };
+  } catch {
+    console.error('[normalize] size_chart metafield was not valid JSON');
+    return null;
+  }
+}
+
+function parseCare(value: string | undefined): string[] {
+  if (!value) return [];
+  // Shopify list metafields serialise as a JSON array; a plain text one is newline separated.
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string');
+  } catch {
+    /* falls through to newline handling */
+  }
+  return value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
 export function normalizeProduct(raw: Raw): Product {
   const title = raw.title ?? 'Untitled';
   const variantNodes: Raw[] = raw.variants?.nodes ?? [];
@@ -80,6 +136,7 @@ export function normalizeProduct(raw: Raw): Product {
   });
 
   const currency = raw.priceRange?.minVariantPrice?.currencyCode ?? 'IDR';
+  const metafields = metafieldMap(raw.metafields);
 
   return {
     id: String(raw.id),
@@ -103,6 +160,10 @@ export function normalizeProduct(raw: Raw): Product {
       productType: raw.productType,
       skus: variants.map((v) => v.sku).filter(Boolean),
     }),
+    fabric: metafields.get('fabric') ?? null,
+    composition: metafields.get('composition') ?? null,
+    care: parseCare(metafields.get('care')),
+    sizeChart: parseSizeChart(metafields.get('size_chart')),
     updatedAt: raw.updatedAt ?? new Date(0).toISOString(),
     seo: {
       title: raw.seo?.title?.trim() || title,
@@ -118,6 +179,7 @@ export function normalizeProductSummary(raw: Raw): ProductSummary {
     .map((v: Raw) => v?.sku)
     .filter((sku: unknown): sku is string => typeof sku === 'string' && sku.length > 0);
   const currency = raw.priceRange?.minVariantPrice?.currencyCode ?? 'IDR';
+  const metafields = metafieldMap(raw.metafields);
 
   return {
     id: String(raw.id),
