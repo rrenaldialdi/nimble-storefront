@@ -62,11 +62,21 @@ describe('deriveAttributes', () => {
     expect(attributes.inseamInches).toBe(7);
   });
 
-  it('falls back to the SKU when tags are missing', () => {
+  it('falls back to the SKU for category and series when tags are missing', () => {
     const attributes = deriveAttributes({ tags: [], skus: ['NMB-SHT-AGL3-BLK-M'] });
     expect(attributes.category).toBe('shorts');
-    expect(attributes.inseamInches).toBe(3);
     expect(attributes.series).toBe('agl');
+  });
+
+  it('never reads an inseam out of the SKU', () => {
+    // 'AGL2' is the Agile 2-in-1 short. Its "2" is a construction, not inches.
+    const attributes = deriveAttributes({ tags: ['cat:shorts'], skus: ['NMB-SHT-AGL2-BLK-M'] });
+    expect(attributes.inseamInches).toBeNull();
+  });
+
+  it('takes the inseam only from the tag', () => {
+    const attributes = deriveAttributes({ tags: ['inseam:5'], skus: ['NMB-SHT-AGL3-BLK-M'] });
+    expect(attributes.inseamInches).toBe(5);
   });
 
   it('resolves an aliased category tag', () => {
@@ -98,10 +108,19 @@ describe('auditProduct', () => {
   it('passes a well-formed product', () => {
     const findings = auditProduct({
       handle: 'agile-3',
-      tags: ['cat:shorts', 'gender:unisex'],
+      tags: ['cat:shorts', 'gender:unisex', 'inseam:3'],
       skus: ['NMB-SHT-AGL3-BLK-M'],
     });
     expect(findings).toHaveLength(0);
+  });
+
+  it('flags shorts with no inseam tag, which is the filter runners reach for', () => {
+    const findings = auditProduct({
+      handle: 'agile-2in1',
+      tags: ['cat:shorts', 'gender:unisex'],
+      skus: ['NMB-SHT-AGL2-BLK-M'],
+    });
+    expect(findings.some((f) => f.code === 'missing_inseam')).toBe(true);
   });
 
   it('flags a product with no category at all', () => {
@@ -112,7 +131,7 @@ describe('auditProduct', () => {
   it('flags a SKU that Desty will not be able to match', () => {
     const findings = auditProduct({
       handle: 'legacy',
-      tags: ['cat:shorts', 'gender:unisex'],
+      tags: ['cat:shorts', 'gender:unisex', 'inseam:3'],
       skus: ['AGILE3-BLACK-M'],
     });
     expect(findings.some((f) => f.code === 'legacy_sku')).toBe(true);
@@ -121,7 +140,7 @@ describe('auditProduct', () => {
   it('flags a tag that disagrees with the SKU rather than silently picking one', () => {
     const findings = auditProduct({
       handle: 'conflicted',
-      tags: ['cat:singlet', 'gender:unisex'],
+      tags: ['cat:singlet', 'gender:unisex', 'inseam:3'],
       skus: ['NMB-SHT-AGL3-BLK-M'],
     });
     expect(findings.some((f) => f.code === 'category_conflict' && f.level === 'error')).toBe(true);

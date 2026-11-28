@@ -2,15 +2,23 @@ import { deriveAttributes } from '@/lib/taxonomy';
 import type { Collection, Product, ProductSummary } from './types';
 
 /**
- * SYNTHETIC FIXTURE DATA — not the client's real catalogue.
+ * Development fixtures.
  *
- * The store does not exist yet, so the whole site runs on this. Two product
- * names and their prices were read from the brand's public Tokopedia listing so
- * the shapes are realistic; every description, fabric note, size run and image
- * here is invented placeholder copy and must be replaced before launch.
+ * Product names, prices, colourways and collection structure are REAL, read
+ * from the brand's public Tokopedia storefront on 28 November 2026. That makes
+ * the layout honest: the split chart is sized by real title lengths and real
+ * rupiah amounts, not by invented ones that happen to fit.
  *
- * `npm run dev` with no SHOPIFY_* env vars serves these. Set the env vars and
- * they are never touched again — see `lib/shopify/index.ts`.
+ * Everything else is synthetic and must be replaced before launch:
+ *   - descriptions (the real listings were not readable)
+ *   - size runs (not visible without opening each listing)
+ *   - stock levels
+ *   - every photograph
+ *
+ * Images are generated placeholders. The brand's own photographs could not be
+ * copied in: Tokopedia serves them from signed CDN URLs with roughly an hour's
+ * expiry, so they cannot be hot-linked, and fetching copies was out of scope.
+ * The real ones come from the client. See docs/ROADMAP.md for the shoot brief.
  */
 
 export const FIXTURES_ARE_SYNTHETIC = true;
@@ -37,12 +45,21 @@ interface FixtureSeed {
   skuSeries: string;
 }
 
+/**
+ * Note how different these titles are from the marketplace ones. Tokopedia
+ * lists the first item as:
+ *
+ *   "NIMBLE Running - Agile 3" Race Shorts Black 2.0 - Unisex - Celana Pendek Olahraga"
+ *
+ * That is marketplace SEO, and Desty will keep rewriting it. It is the concrete
+ * reason facets are read from tags and SKUs rather than parsed out of a title.
+ * See docs/TAXONOMY.md.
+ */
 const SEEDS: FixtureSeed[] = [
   {
     handle: 'agile-3-race-shorts-black',
     title: 'Agile 3" Race Shorts',
-    description:
-      'Placeholder copy. Split-hem race short built for the last three kilometres, with a bonded waistband that does not fold over when you breathe hard.',
+    description: 'Placeholder copy. Replace with the real product description before launch.',
     price: 375_000,
     tags: ['cat:shorts', 'gender:unisex', 'inseam:3', 'use:race', 'color:black', 'series:agile'],
     productType: 'Shorts',
@@ -53,10 +70,74 @@ const SEEDS: FixtureSeed[] = [
     skuSeries: 'AGL3',
   },
   {
+    handle: 'agile-3-race-shorts-grey',
+    title: 'Agile 3" Race Shorts',
+    description: 'Placeholder copy. Replace with the real product description before launch.',
+    price: 375_000,
+    tags: ['cat:shorts', 'gender:unisex', 'inseam:3', 'use:race', 'color:grey', 'series:agile'],
+    productType: 'Shorts',
+    sizes: ['S', 'M', 'L', 'XL'],
+    color: 'Grey',
+    colorCode: 'GRY',
+    skuCategory: 'SHT',
+    skuSeries: 'AGL3',
+  },
+  {
+    handle: 'agile-2in1-shorts-black',
+    title: 'Agile 2in1 Shorts',
+    description: 'Placeholder copy. Replace with the real product description before launch.',
+    price: 399_000,
+    tags: ['cat:shorts', 'gender:unisex', 'use:race', 'color:black', 'series:agile'],
+    productType: 'Shorts',
+    sizes: ['S', 'M', 'L', 'XL'],
+    color: 'Black',
+    colorCode: 'BLK',
+    skuCategory: 'SHT',
+    skuSeries: 'AGL2',
+  },
+  {
+    handle: 'agile-2in1-shorts-grey',
+    title: 'Agile 2in1 Shorts',
+    description: 'Placeholder copy. Replace with the real product description before launch.',
+    price: 399_000,
+    tags: ['cat:shorts', 'gender:unisex', 'use:race', 'color:grey', 'series:agile'],
+    productType: 'Shorts',
+    sizes: ['S', 'M', 'L', 'XL'],
+    color: 'Grey',
+    colorCode: 'GRY',
+    skuCategory: 'SHT',
+    skuSeries: 'AGL2',
+  },
+  {
+    handle: 'agile-longsleeve-tee-black-grey',
+    title: 'Agile Longsleeve Tee',
+    description: 'Placeholder copy. Replace with the real product description before launch.',
+    price: 349_000,
+    tags: ['cat:long-sleeve', 'gender:unisex', 'use:training', 'color:black', 'series:agile'],
+    productType: 'Long Sleeve',
+    sizes: ['S', 'M', 'L', 'XL'],
+    color: 'Black Grey',
+    colorCode: 'BKG',
+    skuCategory: 'LSV',
+    skuSeries: 'AGL',
+  },
+  {
+    handle: 'agile-longsleeve-tee-white-grey',
+    title: 'Agile Longsleeve Tee',
+    description: 'Placeholder copy. Replace with the real product description before launch.',
+    price: 349_000,
+    tags: ['cat:long-sleeve', 'gender:unisex', 'use:training', 'color:white', 'series:agile'],
+    productType: 'Long Sleeve',
+    sizes: ['S', 'M', 'L', 'XL'],
+    color: 'White Grey',
+    colorCode: 'WHG',
+    skuCategory: 'LSV',
+    skuSeries: 'AGL',
+  },
+  {
     handle: 'movn-5-shorts-black',
     title: 'Movn 5" Shorts',
-    description:
-      'Placeholder copy. The everyday five-inch short. Liner, zip pocket, and enough give for a long easy effort without the fabric asking for attention.',
+    description: 'Placeholder copy. Replace with the real product description before launch.',
     price: 369_000,
     tags: ['cat:shorts', 'gender:unisex', 'inseam:5', 'use:training', 'color:black', 'series:movn'],
     productType: 'Shorts',
@@ -64,63 +145,46 @@ const SEEDS: FixtureSeed[] = [
     color: 'Black',
     colorCode: 'BLK',
     skuCategory: 'SHT',
-    skuSeries: 'MOVN5',
+    skuSeries: 'MOV5',
   },
   {
-    handle: 'course-singlet-bone',
-    title: 'Course Singlet',
-    description:
-      'Placeholder copy. An open-knit racing singlet that moves air instead of holding it. Cut long enough to stay put under a race belt.',
-    price: 329_000,
-    tags: ['cat:singlet', 'gender:unisex', 'use:race', 'color:bone', 'series:course'],
-    productType: 'Singlet',
-    sizes: ['XS', 'S', 'M', 'L', 'XL'],
-    color: 'Bone',
-    colorCode: 'BNE',
-    skuCategory: 'SGL',
-    skuSeries: 'CRS',
+    handle: 'movn-biker-short-women-cream',
+    title: 'Movn Biker Short',
+    description: 'Placeholder copy. Replace with the real product description before launch.',
+    price: 350_000,
+    tags: ['cat:tights', 'gender:womens', 'use:training', 'color:cream', 'series:movn'],
+    productType: 'Tights',
+    sizes: ['XS', 'S', 'M', 'L'],
+    color: 'Cream',
+    colorCode: 'CRM',
+    skuCategory: 'TGT',
+    skuSeries: 'MOVB',
   },
   {
-    handle: 'tempo-long-sleeve-slate',
-    title: 'Tempo Long Sleeve',
-    description:
-      'Placeholder copy. A thin long sleeve for pre-dawn starts, with thumbholes and a back vent that opens once the pace settles.',
-    price: 459_000,
-    tags: ['cat:long-sleeve', 'gender:unisex', 'use:training', 'color:slate', 'series:tempo'],
-    productType: 'Long Sleeve',
-    sizes: ['S', 'M', 'L', 'XL'],
-    color: 'Slate',
-    colorCode: 'SLT',
-    skuCategory: 'LSV',
-    skuSeries: 'TMP',
-  },
-  {
-    handle: 'split-cap-black',
-    title: 'Split Cap',
-    description:
-      'Placeholder copy. An unstructured five-panel that packs flat into a shorts pocket and dries before you finish stretching.',
-    price: 249_000,
-    tags: ['cat:cap', 'gender:unisex', 'color:black', 'series:split'],
-    productType: 'Cap',
-    sizes: ['OS'],
-    color: 'Black',
-    colorCode: 'BLK',
-    skuCategory: 'CAP',
-    skuSeries: 'SPL',
-  },
-  {
-    handle: 'distance-sock-crew-white',
-    title: 'Distance Crew Sock',
-    description:
-      'Placeholder copy. A cushioned crew with a seamless toe, sold as a single pair because that is how they wear out.',
-    price: 139_000,
-    tags: ['cat:socks', 'gender:unisex', 'use:training', 'color:white', 'series:distance'],
+    handle: 'movn-socks',
+    title: 'Movn Socks',
+    description: 'Placeholder copy. Replace with the real product description before launch.',
+    price: 135_000,
+    tags: ['cat:socks', 'gender:unisex', 'use:training', 'color:white', 'series:movn'],
     productType: 'Socks',
     sizes: ['S', 'M', 'L'],
     color: 'White',
     colorCode: 'WHT',
     skuCategory: 'SCK',
-    skuSeries: 'DST',
+    skuSeries: 'MOV',
+  },
+  {
+    handle: 'thrive-half-tight-blue',
+    title: 'Thrive Half Tight',
+    description: 'Placeholder copy. Replace with the real product description before launch.',
+    price: 475_000,
+    tags: ['cat:tights', 'gender:unisex', 'use:training', 'color:blue', 'series:thrive'],
+    productType: 'Tights',
+    sizes: ['S', 'M', 'L', 'XL'],
+    color: 'Blue',
+    colorCode: 'BLU',
+    skuCategory: 'TGT',
+    skuSeries: 'THRH',
   },
 ];
 
@@ -176,9 +240,9 @@ function buildProduct(seed: FixtureSeed): Product {
       productType: seed.productType,
       skus: variants.map((v) => v.sku),
     }),
-    updatedAt: '2026-11-01T00:00:00.000Z',
+    updatedAt: '2026-11-28T00:00:00.000Z',
     seo: {
-      title: `${seed.title} — NIMBLE Running`,
+      title: `${seed.title} — ${seed.color} — NIMBLE Running`,
       description: seed.description.slice(0, 155),
     },
   };
@@ -196,22 +260,36 @@ export const fixtureProductSummaries: ProductSummary[] = fixtureProducts.map((pr
   attributes: product.attributes,
 }));
 
+/**
+ * The brand's own three collections, as they appear on its Tokopedia shop:
+ * Agile, MOVN and Thrive. Treating these as collections rather than inventing
+ * seasonal ones keeps the site's structure matching how the brand already
+ * thinks about its range.
+ */
 export const fixtureCollections: Collection[] = [
   {
-    id: 'gid://shopify/Collection/fixture-race-day',
-    handle: 'race-day',
-    title: 'Race Day',
-    description: 'Placeholder copy. Everything cut for the day the clock matters.',
+    id: 'gid://shopify/Collection/fixture-agile',
+    handle: 'agile',
+    title: 'Agile Collection',
+    description: 'Placeholder copy. The race line.',
     image: null,
-    seo: { title: 'Race Day — NIMBLE Running', description: 'Race-cut kit.' },
+    seo: { title: 'Agile Collection — NIMBLE Running', description: 'Race-cut kit.' },
   },
   {
-    id: 'gid://shopify/Collection/fixture-everyday-miles',
-    handle: 'everyday-miles',
-    title: 'Everyday Miles',
-    description: 'Placeholder copy. The kit that gets worn four times a week.',
+    id: 'gid://shopify/Collection/fixture-movn',
+    handle: 'movn',
+    title: 'MOVN Collection',
+    description: 'Placeholder copy. The everyday line.',
     image: null,
-    seo: { title: 'Everyday Miles — NIMBLE Running', description: 'Training kit.' },
+    seo: { title: 'MOVN Collection — NIMBLE Running', description: 'Everyday training kit.' },
+  },
+  {
+    id: 'gid://shopify/Collection/fixture-thrive',
+    handle: 'thrive',
+    title: 'Thrive Collection',
+    description: 'Placeholder copy. Tights and longer cuts.',
+    image: null,
+    seo: { title: 'Thrive Collection — NIMBLE Running', description: 'Tights.' },
   },
 ];
 

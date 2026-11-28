@@ -30,8 +30,11 @@ NMB  -  SHT  -  AGL3  -  BLK  -  M
  └───────────────────────────────── Brand
 ```
 
-The inseam lives in the SKU because this brand already names shorts that way —
-`Agile 3"`, `Movn 5"` — and runners shop by it.
+The series segment may carry a trailing digit (`AGL3`), but **that digit is not
+read as an inseam**. `AGL2` is the Agile 2-in-1 short, whose "2" is a
+construction, not inches. Deriving inseam from the SKU printed a 2" inseam on a
+garment that has none. The SKU exists to match Desty; the `inseam:` tag exists
+to describe the garment, and it is the only source for that facet.
 
 Category codes: `SHT` shorts, `TGT` tights, `SGL` singlet, `TEE` tee,
 `LSV` long sleeve, `JKT` jacket, `SCK` socks, `CAP` cap, `ACC` accessories.
@@ -129,3 +132,36 @@ Findings it raises:
 `legacy_sku` matters most during migration. Products carried over from Shopee
 and Tokopedia will have their old SKUs, and every one of those is a product
 whose stock silently stops syncing.
+
+## The real range
+
+Read from the brand's public Tokopedia shop on 28 November 2026. Three series,
+which the shop already uses as its own collections:
+
+| Series     | Position               | Products seen                                                                                    |
+| ---------- | ---------------------- | ------------------------------------------------------------------------------------------------ |
+| **Agile**  | Race and performance   | 3" Race Shorts (Black, Grey), 2in1 Shorts (Black, Grey), Longsleeve Tee (Black Grey, White Grey) |
+| **MOVN**   | Everyday training      | 5" Shorts, Biker Short (women's), Socks                                                          |
+| **Thrive** | Tights and longer cuts | Half Tight                                                                                       |
+
+Prices run Rp135.000 to Rp475.000. Colourways are Black, Grey, White Grey,
+Black Grey, Blue and Cream — a muted range, which is why the site's one fluoro
+accent carries so much of the colour.
+
+Three things this confirmed:
+
+1. **Marketplace titles are SEO strings.** The shop lists the first item as
+   `NIMBLE Running - Agile 3" Race Shorts Black 2.0 - Unisex - Celana Pendek Olahraga`.
+   That is the concrete reason facets never come from a title.
+2. **The same cut ships in several colourways.** Two rows reading
+   `Agile 3" Race Shorts` are different products. Any list must show the
+   colourway or it reads as a duplicate.
+3. **`color:` is a family, not the exact colourway.** `White Grey` files under
+   `color:white` so it filters with the other whites. The exact name lives on
+   the variant's Colour option and shows on the product page.
+
+## Photography
+
+Every product is shot on-model against flat light-grey seamless, cropped to
+torso or legs. Placeholder assets echo that grey so layout is judged against
+something close to the real value, rather than against white.

@@ -27,6 +27,15 @@ function inseamLabel(value: number | null): string {
   return value === null ? '—' : `${value}"`;
 }
 
+/** 'black grey' -> 'Black Grey'. Colour facets are stored as lowercase slugs. */
+function colourLabel(value: string | null): string | null {
+  if (!value) return null;
+  return value
+    .split(/[\s-]+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 export function SplitChart({
   products,
   locale,
@@ -53,7 +62,7 @@ export function SplitChart({
         className="hidden grid-cols-[2.5rem_1fr_4rem_6rem_8rem] items-center gap-4 border-b border-[var(--color-rule)] px-2 py-2 sm:grid"
       >
         <span className="meta">No</span>
-        <span className="meta">Produk</span>
+        <span className="meta">Produk / Warna</span>
         <span className="meta text-end">{dict.product.inseam}</span>
         <span className="meta">{dict.product.use}</span>
         <span className="meta text-end">Harga</span>
@@ -62,6 +71,7 @@ export function SplitChart({
       <ul>
         {products.map((product, index) => {
           const { attributes } = product;
+          const colour = colourLabel(attributes.colorFamily);
           const useLabel = attributes.use
             ? (dict.use[attributes.use as keyof typeof dict.use] ?? attributes.use)
             : '—';
@@ -83,8 +93,15 @@ export function SplitChart({
                   <span className="block truncate text-[length:var(--text-row)] font-medium tracking-[-0.01em]">
                     {product.title}
                   </span>
+
+                  {/* The colourway is what separates two rows whose titles are
+                      identical — this brand ships the same cut in Black and
+                      Grey, so without it the chart reads as a duplicate. */}
+                  <span className="meta mt-0.5 hidden sm:block">{colour ?? '—'}</span>
+
                   <span className="meta mt-0.5 block sm:hidden">
                     {[
+                      colour,
                       attributes.category
                         ? categoryLabel(attributes.category as CategorySlug, locale)
                         : null,

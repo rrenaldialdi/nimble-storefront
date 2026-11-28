@@ -161,11 +161,16 @@ export function deriveAttributes(input: {
   const useTag = facets.get('use');
   const use = useTag && (USES as readonly string[]).includes(useTag) ? useTag : null;
 
+  // Inseam comes from the tag ONLY.
+  //
+  // The SKU's trailing digit is not reliably an inseam: 'AGL2' is the Agile
+  // 2-in-1 short, whose "2" is a construction, not inches. Falling back to the
+  // SKU printed a 2" inseam on a product that has none. The SKU exists to match
+  // Desty; tags exist to describe the garment. `auditProduct` flags a shorts or
+  // tights product that is missing the tag.
   const inseamTag = facets.get('inseam');
   const inseamFromTag = inseamTag ? Number.parseInt(inseamTag, 10) : Number.NaN;
-  const inseamInches = Number.isFinite(inseamFromTag)
-    ? inseamFromTag
-    : (skuParse?.inseamInches ?? null);
+  const inseamInches = Number.isFinite(inseamFromTag) ? inseamFromTag : null;
 
   return {
     category,
@@ -208,6 +213,19 @@ export function auditProduct(input: {
       level: 'warning',
       code: 'missing_gender',
       message: `${input.handle} has no gender: tag, so it is absent from gender filters.`,
+    });
+  }
+
+  // Runners shop shorts and tights by inseam. A product in those categories
+  // without the tag is invisible to the filter customers reach for first.
+  if (
+    (attributes.category === 'shorts' || attributes.category === 'tights') &&
+    attributes.inseamInches === null
+  ) {
+    findings.push({
+      level: 'warning',
+      code: 'missing_inseam',
+      message: `${input.handle} is a ${attributes.category} with no inseam: tag.`,
     });
   }
 
