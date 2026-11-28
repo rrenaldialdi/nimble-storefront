@@ -4,10 +4,12 @@ import { notFound } from 'next/navigation';
 import { ProductGrid } from '@/components/commerce/ProductGrid';
 import { Hero } from '@/components/hero/Hero';
 import { Marquee } from '@/components/marketing/Marquee';
+import { Showcase } from '@/components/showcase/Showcase';
+import { SHOWCASE_HANDLES } from '@/components/showcase/handles';
 import { hasLiveStore } from '@/lib/env';
 import { isLocale, localePath } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
-import { listProducts } from '@/lib/shopify';
+import { getProduct, listProducts } from '@/lib/shopify';
 
 /**
  * Homepage.
@@ -41,11 +43,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const dict = getDictionary(locale);
   const { items } = await listProducts({ first: 24 });
+  // One garment per collection, loaded in full: the showcase shows fabric and
+  // composition, which the list query deliberately does not carry.
+  const showcase = (await Promise.all(SHOWCASE_HANDLES.map((handle) => getProduct(handle)))).filter(
+    (product) => product !== null,
+  );
   const id = locale === 'id';
 
   return (
     <>
       <Hero locale={locale} dict={dict} />
+
+      <Showcase products={showcase} locale={locale} />
 
       {/* Statement. Vonder's device: one long sentence at reading size, with the
           load-bearing phrases given weight and one of them made a link. */}
