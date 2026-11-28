@@ -15,11 +15,31 @@ import type { Collection, Product, ProductSummary, SizeChart } from './types';
  *   - stock levels
  *   - every photograph
  *
- * Images are generated placeholders. The brand's own photographs could not be
- * copied in: Tokopedia serves them from signed CDN URLs with roughly an hour's
- * expiry, so they cannot be hot-linked, and fetching copies was out of scope.
- * The real ones come from the client. See docs/ROADMAP.md for the shoot brief.
+ * Images are MIXED, and the distinction matters.
+ *
+ * Four garments — the black and charcoal race shorts and the grey and white
+ * longsleeves — are stills pulled from the brand's own product video, which
+ * the client supplied. Those are real photographs of the real garment.
+ *
+ * The rest are still generated placeholders, and they say so on their face. The
+ * brand's marketplace photographs could not be copied in: Tokopedia serves them
+ * from signed CDN URLs with roughly an hour's expiry, so they cannot be
+ * hot-linked. See docs/ROADMAP.md for the shoot brief.
+ *
+ * WHICH SHORTS. The footage shows a race short with a split hem in black and in
+ * charcoal, but not its inseam, and this catalogue carries both a 3" Agile and a
+ * 5" Movn. The stills are assigned by COLOUR, which is the only thing the video
+ * settles. If the client confirms they are the 5", the fix is to move four
+ * filenames — nothing else depends on it.
  */
+
+/** Handles whose imagery is real photography rather than a generated placeholder. */
+export const PHOTOGRAPHED_HANDLES = new Set([
+  'agile-3-race-shorts-black',
+  'agile-3-race-shorts-grey',
+  'agile-longsleeve-tee-black-grey',
+  'agile-longsleeve-tee-white-grey',
+]);
 
 export const FIXTURES_ARE_SYNTHETIC = true;
 
@@ -250,10 +270,20 @@ function buildProduct(seed: FixtureSeed): Product {
     image: null,
   }));
 
-  const images = [
-    image(seed.handle, `${seed.title} in ${seed.color}`),
-    image(`${seed.handle}-detail`, `${seed.title} fabric detail`),
-  ];
+  // Alt text says which kind of image it is. A screen reader user told "Agile
+  // 3\" Race Shorts in Black" has no way to know they are being described a
+  // grey rectangle, and the sighted label burned into the placeholder is the
+  // only thing carrying that today.
+  const real = PHOTOGRAPHED_HANDLES.has(seed.handle);
+  const images = real
+    ? [
+        image(seed.handle, `${seed.title} in ${seed.color}, worn`),
+        image(`${seed.handle}-detail`, `${seed.title} — hem, logo and side split in close-up`),
+      ]
+    : [
+        image(seed.handle, `Placeholder for ${seed.title} in ${seed.color} — not a photograph`),
+        image(`${seed.handle}-detail`, `Placeholder detail for ${seed.title} — not a photograph`),
+      ];
 
   return {
     id: `gid://shopify/Product/fixture-${seed.handle}`,
