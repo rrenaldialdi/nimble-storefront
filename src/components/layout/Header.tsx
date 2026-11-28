@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 import { Monogram } from '@/components/brand/Monogram';
 import { Wordmark } from '@/components/brand/Wordmark';
@@ -16,12 +17,26 @@ import type { Dictionary } from '@/lib/i18n/dictionaries';
  * rather than a wrap: at 360px a single row forces either a hamburger — which
  * buries two links behind a tap — or truncation. Two honest rows cost 28px and
  * keep every destination visible.
+ *
+ * It floats over the stage with no bar and no rule, and takes a ground only
+ * once the page has scrolled past it. A permanent bar draws a line across the
+ * top of the studio, which is exactly the seam this design is trying not to
+ * have; without the scrolled state, though, the links would sit on top of
+ * product photography further down the page.
  */
 
 export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const { cart, open } = useCart();
   const pathname = usePathname();
   const count = cart?.totalQuantity ?? 0;
+
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // The switcher must land on the same page in the other language.
   const { path: barePath } = stripLocale(pathname);
@@ -32,7 +47,13 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--color-rule)] bg-[var(--color-paper)]/92 backdrop-blur-sm">
+    <header
+      className={`sticky top-0 z-40 transition-colors duration-300 ${
+        scrolled
+          ? 'border-b border-[var(--color-rule)] bg-[var(--color-paper)]/92 backdrop-blur-sm'
+          : 'border-b border-transparent bg-transparent'
+      }`}
+    >
       <div className="mx-auto max-w-[82rem] px-4 sm:px-6">
         <div className="flex items-center gap-4 py-3">
           <Link
@@ -66,8 +87,8 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                   aria-current={l === locale ? 'true' : undefined}
                   className={
                     l === locale
-                      ? 'meta bg-[var(--color-signal)] px-1.5 py-0.5 text-[var(--color-on-signal)]'
-                      : 'meta px-1.5 py-0.5 hover:text-[var(--color-ink)]'
+                      ? 'meta border-b border-[var(--color-ink)] px-1 py-0.5 text-[var(--color-ink)]'
+                      : 'meta border-b border-transparent px-1 py-0.5 hover:text-[var(--color-ink)]'
                   }
                 >
                   {LOCALE_SHORT[l]}
@@ -91,7 +112,7 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
 
         <nav
           aria-label={dict.nav.menu}
-          className="flex items-center gap-5 border-t border-[var(--color-rule)] py-2 sm:hidden"
+          className="flex items-center gap-5 py-2 sm:hidden"
         >
           {links.map((link) => (
             <Link

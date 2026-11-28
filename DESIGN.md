@@ -1,13 +1,43 @@
-# Design system — Pace Band
+# Design system — The Studio
 
-The world is a printed paper split chart: the wristband a runner wears with
-their kilometre splits on it. Near-white stock, blue-black ink, hairline rules
-at one weight, numbered rows, tabular figures. A brand that names garments by
-inseam gets a site where measurement is the subject.
+The world is a product studio: a grey seamless, one garment lit on it, and the
+measurements annotated beside it the way a tech pack annotates a drawing. The
+page is quiet so the garment is the only thing in frame carrying colour.
 
-What it refuses: the activewear default of a full-bleed hero above a grid of
-identical product cards, and its predictable opposite, the stark monochrome
-luxury-running editorial.
+This replaced the earlier *Pace Band* direction — a printed split chart in
+blue-black on warm paper, with a shader hero. Pace Band was coherent on its own
+terms, but it produced a page with a dark hero, a dark configurator and a light
+catalogue, and the brand's cyan competing with the product for attention. It
+read as three pages stapled together. The typographic grammar it established —
+hairline rules at one weight, numbered rows, tabular figures, a monospace
+measurement voice — is kept; the staging around it is not.
+
+What it still refuses: the activewear default of a full-bleed hero above a grid
+of identical product cards.
+
+## The three rules
+
+1. **One ground.** No section inverts. A page that alternates dark and light
+   bands is a page assembled from parts.
+2. **One saturated colour, and it belongs to the garment.** `--color-signal` is
+   an accent for a rule or a state, never a surface.
+3. **Nothing on the page may claim a measurement the brand has not published.**
+   The stage annotates fabric, composition, inseam and tolerance only where the
+   listing states them, and shows fewer annotations otherwise.
+
+## The stage
+
+One 3D subject, centred, with the specification floating beside it at fixed
+positions so the annotations hold still while the garment turns. The wordmark
+is set light and large and held to one side: the name of the place, not a
+headline competing for the middle of the frame.
+
+Garments are built in `src/components/stage/garments.ts` as lofted
+cross-sections, and lit in `garment-material.ts` as a softbox studio — wrapped
+key, gradient environment, grazing sheen, micro-fuzz, filmic output. Details
+are read off the brand's own product video: the race split, the gathered
+waistband, the panelled longsleeve. Captioned as a render, never as a
+photograph.
 
 Tokens live in `src/app/globals.css`. Change them there, not in components.
 

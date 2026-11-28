@@ -2,10 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ProductGrid } from '@/components/commerce/ProductGrid';
-import { Hero } from '@/components/hero/Hero';
-import { Marquee } from '@/components/marketing/Marquee';
-import { Showcase } from '@/components/showcase/Showcase';
-import { SHOWCASE_HANDLES } from '@/components/showcase/handles';
+import { Stage } from '@/components/stage/Stage';
+import { SHOWCASE_HANDLES } from '@/components/stage/handles';
 import { hasLiveStore } from '@/lib/env';
 import { isLocale, localePath } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -14,12 +12,17 @@ import { getProduct, listProducts } from '@/lib/shopify';
 /**
  * Homepage.
  *
- * A long scroll that tells the brand's story, with the full catalogue reachable
- * from the top of the page and again from the middle of it. Everything below
- * the hero is static HTML — only the cloth canvas is interactive — so the page
- * is fast and indexable despite the presentation.
+ * One stage, then the catalogue, then the things a buyer asks before paying:
+ * what it is made of, how to keep it, and whether anyone else has bought one.
  *
- * Section order and the devices used are documented in DESIGN.md.
+ * The page is set on a studio ground and holds to it: no section inverts, no
+ * section introduces a second accent, and the only saturated colour on the
+ * page is the garment's own. An earlier pass had a dark hero, a dark
+ * configurator and a light catalogue, which is what made it read as three
+ * pages stapled together rather than one.
+ *
+ * Everything below the stage is static markup, so the page is fast and
+ * indexable despite the 3D at the top.
  */
 
 const SPECS = [
@@ -43,22 +46,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const dict = getDictionary(locale);
   const { items } = await listProducts({ first: 24 });
-  // One garment per collection, loaded in full: the showcase shows fabric and
+  // One garment per collection, loaded in full: the stage annotates fabric and
   // composition, which the list query deliberately does not carry.
-  const showcase = (await Promise.all(SHOWCASE_HANDLES.map((handle) => getProduct(handle)))).filter(
+  const staged = (await Promise.all(SHOWCASE_HANDLES.map((handle) => getProduct(handle)))).filter(
     (product) => product !== null,
   );
   const id = locale === 'id';
 
   return (
     <>
-      <Hero locale={locale} dict={dict} />
+      <Stage products={staged} locale={locale} />
 
-      <Showcase products={showcase} locale={locale} />
-
-      {/* Statement. Vonder's device: one long sentence at reading size, with the
-          load-bearing phrases given weight and one of them made a link. */}
-      <section className="mx-auto max-w-[82rem] px-4 py-20 sm:px-6 sm:py-28">
+      {/* Statement. One long sentence at reading size, with the load-bearing
+          phrases given weight and one of them made a link. */}
+      <section className="mx-auto max-w-[82rem] px-4 py-24 sm:px-6 sm:py-32">
         <p className="max-w-[24ch] text-[length:var(--text-title)] leading-[1.18] font-medium tracking-[-0.025em] text-balance">
           {id ? (
             <>
@@ -88,11 +89,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </p>
       </section>
 
-      <Marquee text={id ? 'LIHAT SEMUA PRODUK' : 'SHOP ALL'} />
+      {/* The full catalogue, reachable without leaving the homepage.
 
-      {/* The full catalogue, reachable without leaving the homepage. */}
+          The scrolling marquee that used to sit here is gone. It was the one
+          device on the page shouting, and on a studio ground a band of moving
+          capitals is the visual equivalent of a klaxon between two quiet
+          rooms. */}
       <section id="index" className="mx-auto max-w-[82rem] scroll-mt-24 px-4 py-20 sm:px-6">
-        <div className="flex items-baseline justify-between gap-4 pb-3">
+        <div className="flex items-baseline justify-between gap-4 border-t border-[var(--color-ink)] pt-3 pb-3">
           <h2 className="meta">{dict.home.indexHeading}</h2>
           <Link href={localePath(locale, '/shop')} className="meta hover:text-[var(--color-ink)]">
             {dict.nav.all} →
@@ -185,15 +189,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </p>
       </section>
 
-      <Marquee text={id ? 'MULAI BELANJA' : 'START SHOPPING'} className="border-b-0" />
-
-      <section className="mx-auto max-w-[82rem] px-4 py-20 sm:px-6">
-        <Link
-          href={localePath(locale, '/shop')}
-          className="inline-block bg-[var(--color-ink)] px-8 py-4 font-medium text-[var(--color-paper)]"
-        >
-          {dict.nav.all}
-        </Link>
+      {/* Closing. One line and one way out, on the same ground as everything
+          above it. */}
+      <section className="border-t border-[var(--color-rule)]">
+        <div className="mx-auto flex max-w-[82rem] flex-wrap items-center justify-between gap-6 px-4 py-20 sm:px-6">
+          <p className="max-w-[18ch] text-[length:var(--text-title)] leading-[1.1] font-medium tracking-[-0.03em]">
+            {id ? 'Pilih inseam-mu.' : 'Pick your inseam.'}
+          </p>
+          <Link
+            href={localePath(locale, '/shop')}
+            className="bg-[var(--color-ink)] px-8 py-4 text-[length:var(--text-meta)] font-medium tracking-[0.04em] text-[var(--color-paper)] uppercase transition-transform duration-200 hover:-translate-y-0.5"
+          >
+            {dict.nav.all}
+          </Link>
+        </div>
       </section>
     </>
   );

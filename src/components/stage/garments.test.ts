@@ -1,16 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
-import { GARMENTS, buildGarment, loftTube, mergeMeshes, type Section } from './garments';
+import {
+  GARMENTS,
+  buildGarment,
+  expandTubes,
+  loftTube,
+  mergeMeshes,
+  type Tube,
+} from './garments';
 
-const RING: Section[] = [
-  { c: { x: 0, y: 1, z: 0 }, rx: 0.5, rz: 0.3 },
-  { c: { x: 0, y: 0, z: 0 }, rx: 0.5, rz: 0.3 },
-  { c: { x: 0, y: -1, z: 0 }, rx: 0.5, rz: 0.3 },
-];
+const RING: Tube = {
+  sections: [
+    { c: { x: 0, y: 1, z: 0 }, rx: 0.5, rz: 0.3 },
+    { c: { x: 0, y: 0, z: 0 }, rx: 0.5, rz: 0.3 },
+    { c: { x: 0, y: -1, z: 0 }, rx: 0.5, rz: 0.3 },
+  ],
+};
 
 describe('loftTube', () => {
   it('rejects a tube that cannot be lofted', () => {
-    expect(() => loftTube([RING[0]!], 16, 0)).toThrow(/two sections/);
+    expect(() => loftTube({ sections: [RING.sections[0]!] }, 16, 0)).toThrow(/two sections/);
     expect(() => loftTube(RING, 2, 0)).toThrow(/three radial/);
   });
 
@@ -67,9 +76,35 @@ describe('mergeMeshes', () => {
 });
 
 describe('GARMENTS', () => {
-  it('has a spec per collection, each with a body and two limbs', () => {
+  it('has a spec per collection, and mirrors every limb', () => {
     expect(GARMENTS).toHaveLength(3);
-    for (const spec of GARMENTS) expect(spec.tubes).toHaveLength(3);
+    for (const spec of GARMENTS) {
+      const limbs = spec.tubes.filter((t) => Math.abs(t.sections[0]!.c.x) > 1e-6);
+      expect(limbs.length).toBeGreaterThan(0);
+      // Each limb is authored once and appears twice once expanded.
+      expect(expandTubes(spec)).toHaveLength(spec.tubes.length + limbs.length);
+    }
+  });
+
+  it('splits the race short hem and leaves the tight hem flat', () => {
+    // The split is the detail that says "race short" at a glance, so it is
+    // worth a test that it is actually in the geometry rather than only in
+    // the spec.
+    const hemSpread = (id: string) => {
+      const spec = GARMENTS.find((g) => g.id === id)!;
+      const mesh = buildGarment(spec);
+      let low = Infinity;
+      let high = -Infinity;
+      for (let i = 0; i < mesh.heights.length; i += 1) {
+        if (mesh.heights[i]! < 0.995 || mesh.pieces[i]! < 0.5) continue;
+        const y = mesh.positions[i * 3 + 1]!;
+        low = Math.min(low, y);
+        high = Math.max(high, y);
+      }
+      return high - low;
+    };
+    expect(hemSpread('agile-3-race-shorts-black')).toBeGreaterThan(0.2);
+    expect(hemSpread('thrive-half-tight-blue')).toBeLessThan(0.1);
   });
 
   it('builds every garment without a degenerate or non-finite vertex', () => {

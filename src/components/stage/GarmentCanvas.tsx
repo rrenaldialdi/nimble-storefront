@@ -30,11 +30,33 @@ import { GARMENTS, buildGarment, buildTechLines } from './garments';
  * fine with motion.
  */
 
-const MAX_PIXEL_RATIO = 1.75;
-// Finer than the hero's 16. The hero screens a whole viewport; this screens an
-// object a third that size, and at 16 the garment carried too few dots to
-// describe a fold.
-const PITCH_CSS = 12;
+const MAX_PIXEL_RATIO = 2;
+
+/**
+ * Colourways, as the garment's own colour rather than a brand accent.
+ *
+ * "Black" is charcoal on purpose. A true black garment has nowhere for the
+ * shading to go, so it renders as a silhouette — which is why product
+ * photographers light black fabric to about this value and let the viewer
+ * read it as black anyway.
+ */
+const COLOURWAYS: Record<string, string> = {
+  black: '#34383f',
+  grey: '#8f949c',
+  blue: '#3a5a86',
+  cream: '#ded5c7',
+  white: '#e8e9ec',
+  navy: '#2c3a56',
+};
+
+/** sRGB hex to linear, which is the space the shader does its maths in. */
+function linear(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  const srgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255);
+  return srgb.map((c) =>
+    c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4),
+  ) as [number, number, number];
+}
 
 /** 0 shows the whole garment; past ~1.4 it has dissolved upward. */
 const HIDDEN = 1.4;
@@ -45,6 +67,8 @@ function geometryFor(index: number): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(mesh.positions, 3));
   geometry.setAttribute('aHeight', new BufferAttribute(mesh.heights, 1));
+  geometry.setAttribute('aAngle', new BufferAttribute(mesh.angles, 1));
+  geometry.setAttribute('aPiece', new BufferAttribute(mesh.pieces, 1));
   geometry.setIndex(new BufferAttribute(mesh.indices, 1));
   geometry.computeVertexNormals();
   return geometry;
@@ -60,11 +84,14 @@ function techGeometryFor(index: number): BufferGeometry {
 export function GarmentCanvas({
   garment,
   technical,
+  colourway,
   className,
   onUnsupported,
 }: {
   garment: number;
   technical: boolean;
+  /** Colour family from the product record, e.g. 'black'. */
+  colourway: string | null;
   className?: string;
   onUnsupported: () => void;
 }) {
@@ -73,8 +100,10 @@ export function GarmentCanvas({
   // loop must not be torn down and rebuilt when the customer picks a colour.
   const garmentRef = useRef(garment);
   const technicalRef = useRef(technical);
+  const colourRef = useRef(colourway);
   garmentRef.current = garment;
   technicalRef.current = technical;
+  colourRef.current = colourway;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -118,17 +147,22 @@ export function GarmentCanvas({
       side: DoubleSide,
       transparent: true,
       uniforms: {
-        u_ground: { value: new Color(0.055, 0.072, 0.118) },
-        u_accent: { value: new Color(0.33, 0.73, 0.95) },
-        u_sheen: { value: new Color(0.2, 0.31, 0.46) },
-        u_pitch: { value: PITCH_CSS },
+        u_colour: { value: new Color(...linear(COLOURWAYS.black!)) },
+        u_panelColour: { value: new Color(...linear(COLOURWAYS.grey!)) },
+        u_panelMix: { value: 0 },
+        u_panelSweep: { value: 0 },
+        // The cyclorama and its bounce. Keep these close to the page's own
+        // ground or the garment looks cut out and pasted on.
+        u_sky: { value: new Color(0.8, 0.82, 0.85) },
+        u_floor: { value: new Color(0.4, 0.41, 0.44) },
+        u_roughness: { value: 0.72 },
         u_wireMix: { value: 0 },
         u_fade: { value: HIDDEN },
       },
     });
 
     const wireMaterial = new LineBasicMaterial({
-      color: new Color(0.33, 0.73, 0.95),
+      color: new Color(0.12, 0.14, 0.18),
       transparent: true,
       opacity: 0,
       depthTest: true,
@@ -156,6 +190,9 @@ export function GarmentCanvas({
       wireGeometry = nextWire;
       shownGarment = index;
       frameCamera(index);
+      const panel = (GARMENTS[index] ?? GARMENTS[0]!).panel;
+      material.uniforms.u_panelMix!.value = panel?.mix ?? 0;
+      material.uniforms.u_panelSweep!.value = panel?.sweep ?? 0;
     };
 
     let width = 0;
@@ -171,9 +208,19 @@ export function GarmentCanvas({
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(h, 1);
       frameCamera(shownGarment);
-      // Pitch is specified in CSS pixels, so it must be scaled into the device
-      // pixels gl_FragCoord actually counts in.
-      material.uniforms.u_pitch!.value = PITCH_CSS * ratio;
+    };
+
+    let shownColour = '';
+    const applyColour = () => {
+      const key = (colourRef.current ?? 'black').toLowerCase();
+      if (key === shownColour) return;
+      shownColour = key;
+      const hex = COLOURWAYS[key] ?? COLOURWAYS.black!;
+      (material.uniforms.u_colour!.value as Color).setRGB(...linear(hex));
+      // Lighter colourways scatter more and read softer; a charcoal short is
+      // a tighter weave to the eye than a cream one.
+      const [r, g, b] = linear(hex);
+      material.uniforms.u_roughness!.value = 0.62 + (r + g + b) / 3 * 0.22;
     };
 
     // --- interaction ---------------------------------------------------
@@ -219,6 +266,7 @@ export function GarmentCanvas({
       last = now;
 
       resize();
+      applyColour();
 
       if (!dragging) {
         if (reduceMotion.matches) {
@@ -245,7 +293,11 @@ export function GarmentCanvas({
       const wireMix = material.uniforms.u_wireMix!.value as number;
       const nextMix = wireMix + (wireTarget - wireMix) * Math.min(dt * 6, 1);
       material.uniforms.u_wireMix!.value = nextMix;
-      wireMaterial.opacity = nextMix * 0.62 * (fade < 0.4 ? 1 : 0);
+      wireMaterial.opacity = nextMix * 0.5 * (fade < 0.4 ? 1 : 0);
+      // Hidden outright rather than drawn at zero alpha: a transparent line
+      // mesh still writes depth on some drivers, which shows up as hairline
+      // scratches across the garment.
+      wire.visible = wireMaterial.opacity > 0.01;
 
       renderer.render(scene, camera);
       frame = requestAnimationFrame(tick);
