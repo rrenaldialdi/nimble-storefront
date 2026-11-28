@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { SplitChart } from '@/components/commerce/SplitChart';
+import { ProductGrid } from '@/components/commerce/ProductGrid';
 import { Hero } from '@/components/hero/Hero';
 import { Marquee } from '@/components/marketing/Marquee';
 import { hasLiveStore } from '@/lib/env';
@@ -90,7 +90,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </Link>
         </div>
 
-        <SplitChart products={items} locale={locale} dict={dict} />
+        <ProductGrid products={items} locale={locale} dict={dict} />
 
         {!hasLiveStore() && (
           <p className="meta mt-6 max-w-[62ch] tracking-normal normal-case">

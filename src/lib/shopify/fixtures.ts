@@ -24,7 +24,7 @@ import type { Collection, Product, ProductSummary, SizeChart } from './types';
 export const FIXTURES_ARE_SYNTHETIC = true;
 
 function image(slug: string, alt: string) {
-  return { url: `/fixtures/${slug}.png`, altText: alt, width: 1200, height: 1500 };
+  return { url: `/fixtures/${slug}.jpg`, altText: alt, width: 1000, height: 1250 };
 }
 
 function idr(amount: number) {

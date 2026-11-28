@@ -19,7 +19,7 @@ import { ClothCanvas } from './ClothCanvas';
  */
 export function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
-    <section className="relative isolate flex min-h-[86svh] flex-col justify-end overflow-hidden bg-[#10121a] text-[var(--color-paper)]">
+    <section className="relative isolate flex min-h-[86svh] flex-col justify-end overflow-hidden bg-[var(--color-dark-ground)] text-[var(--color-on-dark)]">
       {/* Fallback layer: the monogram's halftone, enlarged. */}
       <div
         aria-hidden="true"
@@ -49,10 +49,10 @@ export function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </span>
         </h1>
 
-        <p className="mt-5 max-w-[46ch] text-[length:var(--text-lead)] leading-relaxed text-[var(--color-paper)]/70">
+        <p className="mt-5 max-w-[46ch] text-[length:var(--text-lead)] leading-relaxed text-[var(--color-on-dark)]/70">
           {locale === 'id'
-            ? 'Celana lari, singlet, dan tights yang dijahit di Tangerang. Setiap potongan punya inseam dan tujuannya sendiri.'
-            : 'Running shorts, singlets and tights sewn in Tangerang. Every cut has an inseam and a purpose.'}
+            ? 'Celana lari, singlet, dan tights. Setiap potongan punya inseam dan tujuannya sendiri.'
+            : 'Running shorts, singlets and tights. Every cut has an inseam and a purpose.'}
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -64,7 +64,7 @@ export function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </Link>
           <a
             href="#index"
-            className="meta border-b border-[var(--color-paper)]/40 pb-1 text-[var(--color-paper)]/80 hover:border-[var(--color-paper)] hover:text-[var(--color-paper)]"
+            className="meta border-b border-[var(--color-on-dark)]/40 pb-1 text-[var(--color-on-dark)]/80 hover:border-[var(--color-on-dark)] hover:text-[var(--color-on-dark)]"
           >
             {dict.home.indexHeading} ↓
           </a>
