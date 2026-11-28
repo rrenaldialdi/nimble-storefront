@@ -1,50 +1,80 @@
 @import 'tailwindcss';
 
 /**
- * PROVISIONAL TOKENS.
+ * Pace Band design system.
  *
- * These are a neutral working set, not the brand's design system. The real
- * palette, type faces and scale land once the visual direction is chosen, and
- * will be written to DESIGN.md at that point. Nothing here should be treated as
- * a decision. Deliberately no display face yet — picking one before the
- * direction would be the decision made by accident.
+ * The world is a printed paper split chart: near-white stock, blue-black ink,
+ * hairline rules at ONE weight, numbered rows, tabular figures. Full rationale
+ * in DESIGN.md. Three rules are load-bearing:
+ *
+ *   1. --color-signal is a FILL and a RULE. Never text on paper — it fails
+ *      contrast at any size. There is a token for text-on-signal instead.
+ *   2. One hairline weight. Multiple rule weights turns this world into the
+ *      broadsheet-editorial cliché it is not.
+ *   3. Tabular figures on every number. Prices and timers must not shimmy.
  */
 
 @theme {
-  --color-ink: oklch(0.18 0.01 260);
-  --color-ink-muted: oklch(0.48 0.01 260);
-  --color-surface: oklch(0.99 0 0);
-  --color-surface-sunken: oklch(0.96 0.002 260);
-  --color-line: oklch(0.89 0.003 260);
-  --color-accent: oklch(0.55 0.17 250);
-  --color-positive: oklch(0.55 0.13 150);
-  --color-critical: oklch(0.55 0.19 25);
+  /* Ground and ink. Barely warm white — paper stock, deliberately not cream. */
+  --color-paper: oklch(0.985 0.003 95);
+  --color-paper-sunk: oklch(0.955 0.004 95);
+  --color-ink: oklch(0.19 0.022 265);
+  --color-ink-soft: oklch(0.46 0.016 265);
+  --color-ink-faint: oklch(0.63 0.012 265);
+
+  /* The single hairline. */
+  --color-rule: oklch(0.86 0.006 265);
+  --color-rule-strong: oklch(0.72 0.01 265);
+  --hairline: 1px;
+
+  /* Fluoro marker. Fill and rule only — see rule 1 above. */
+  --color-signal: oklch(0.9 0.2 122);
+  --color-signal-deep: oklch(0.72 0.17 122);
+  --color-on-signal: oklch(0.19 0.022 265);
+
+  --color-critical: oklch(0.52 0.2 27);
+  --color-positive: oklch(0.5 0.13 150);
 
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    var(--font-archivo, ui-sans-serif), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: var(--font-chivo-mono, ui-monospace), 'SF Mono', Menlo, Consolas, monospace;
 
-  --text-step--1: clamp(0.82rem, 0.8rem + 0.1vw, 0.88rem);
-  --text-step-0: clamp(0.95rem, 0.92rem + 0.15vw, 1rem);
-  --text-step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
-  --text-step-2: clamp(1.6rem, 1.4rem + 1vw, 2.2rem);
+  /* Fluid scale. Display tops out well under the 6rem ceiling: this world is
+     set in rows and rules, not in giant type. */
+  --text-row: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  --text-meta: clamp(0.7rem, 0.68rem + 0.1vw, 0.76rem);
+  --text-body: clamp(0.95rem, 0.92rem + 0.15vw, 1.0625rem);
+  --text-lead: clamp(1.05rem, 0.98rem + 0.35vw, 1.3rem);
+  --text-title: clamp(1.5rem, 1.25rem + 1.2vw, 2.6rem);
+  --text-display: clamp(2.1rem, 1.5rem + 2.8vw, 4.25rem);
+
+  --tracking-display: -0.03em;
+  --tracking-meta: 0.08em;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-ink: oklch(0.95 0.005 260);
-    --color-ink-muted: oklch(0.68 0.008 260);
-    --color-surface: oklch(0.16 0.008 260);
-    --color-surface-sunken: oklch(0.21 0.008 260);
-    --color-line: oklch(0.3 0.008 260);
+    --color-paper: oklch(0.17 0.015 265);
+    --color-paper-sunk: oklch(0.22 0.015 265);
+    --color-ink: oklch(0.96 0.004 265);
+    --color-ink-soft: oklch(0.73 0.012 265);
+    --color-ink-faint: oklch(0.56 0.012 265);
+    --color-rule: oklch(0.32 0.012 265);
+    --color-rule-strong: oklch(0.45 0.015 265);
+    --color-signal: oklch(0.86 0.21 122);
+    --color-signal-deep: oklch(0.78 0.19 122);
+    --color-on-signal: oklch(0.17 0.015 265);
   }
 }
 
 :root[data-theme='dark'] {
-  --color-ink: oklch(0.95 0.005 260);
-  --color-ink-muted: oklch(0.68 0.008 260);
-  --color-surface: oklch(0.16 0.008 260);
-  --color-surface-sunken: oklch(0.21 0.008 260);
-  --color-line: oklch(0.3 0.008 260);
+  --color-paper: oklch(0.17 0.015 265);
+  --color-paper-sunk: oklch(0.22 0.015 265);
+  --color-ink: oklch(0.96 0.004 265);
+  --color-ink-soft: oklch(0.73 0.012 265);
+  --color-ink-faint: oklch(0.56 0.012 265);
+  --color-rule: oklch(0.32 0.012 265);
+  --color-rule-strong: oklch(0.45 0.015 265);
 }
 
 html {
@@ -52,28 +82,90 @@ html {
 }
 
 body {
-  background-color: var(--color-surface);
+  background-color: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
-/* Theming the browser's own surfaces, rather than leaving them at their defaults. */
+/* Every number in this world is measured, so tabular is the default, not an
+   opt-in utility that someone forgets to apply to the one price that matters. */
+.num,
+th,
+td,
+time,
+output {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* The measurement voice. Monospace here carries data, never atmosphere. */
+.measure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+/* Browser surfaces, themed. Leaving these at default is the cheapest tell that
+   a page was assembled rather than designed. */
 ::selection {
-  background-color: color-mix(in oklch, var(--color-accent) 24%, transparent);
-  color: var(--color-ink);
+  background-color: var(--color-signal);
+  color: var(--color-on-signal);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
-  border-radius: 2px;
 }
 
-/* Prices and quantities must not shimmy as digits change. */
-.tabular {
-  font-variant-numeric: tabular-nums;
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-paper-sunk);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-rule-strong);
+  border: 3px solid var(--color-paper-sunk);
+  border-radius: 999px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: from-font;
+}
+
+/* The split-chart row. The homepage's primary navigation is built from this. */
+.row-rule {
+  border-top: var(--hairline) solid var(--color-rule);
+}
+
+.row-marker {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 0;
+  background-color: var(--color-signal);
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .row-hoverable:hover .row-marker,
+  .row-hoverable:focus-within .row-marker {
+    width: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

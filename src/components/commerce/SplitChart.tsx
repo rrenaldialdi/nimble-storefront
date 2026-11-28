@@ -1,0 +1,136 @@
+import Image from 'next/image';
+import Link from 'next/link';
+
+import { localePath, type Locale } from '@/lib/i18n/config';
+import type { Dictionary } from '@/lib/i18n/dictionaries';
+import { formatMoneyRange } from '@/lib/money';
+import type { ProductSummary } from '@/lib/shopify/types';
+import { categoryLabel, type CategorySlug } from '@/lib/taxonomy';
+
+/**
+ * The split chart.
+ *
+ * This is the signature of the direction and the homepage's primary
+ * navigation: one numbered row per garment, hairline-ruled, carrying name,
+ * inseam, use and price in tabular figures. Hovering a row brings its
+ * photograph in beside it.
+ *
+ * No JavaScript. The hover reveal is CSS, so the whole thing is a server
+ * component and the first viewport is HTML.
+ *
+ * Why this and not a card grid: a card grid asks a runner to compare
+ * photographs. This asks them to compare numbers, which is how someone who
+ * already knows they want a 3-inch split short actually shops.
+ */
+
+function inseamLabel(value: number | null): string {
+  return value === null ? '—' : `${value}"`;
+}
+
+export function SplitChart({
+  products,
+  locale,
+  dict,
+}: {
+  products: ProductSummary[];
+  locale: Locale;
+  dict: Dictionary;
+}) {
+  if (products.length === 0) {
+    return (
+      <p className="border-y border-[var(--color-rule)] py-10 text-[var(--color-ink-soft)]">
+        {dict.filters.noResults}
+      </p>
+    );
+  }
+
+  return (
+    <div className="border-t border-[var(--color-rule)]">
+      {/* Column headers. Present for sighted scanning; the list below carries
+          its own labels for screen readers, so this is decorative. */}
+      <div
+        aria-hidden="true"
+        className="hidden grid-cols-[2.5rem_1fr_4rem_6rem_8rem] items-center gap-4 border-b border-[var(--color-rule)] px-2 py-2 sm:grid"
+      >
+        <span className="meta">No</span>
+        <span className="meta">Produk</span>
+        <span className="meta text-end">{dict.product.inseam}</span>
+        <span className="meta">{dict.product.use}</span>
+        <span className="meta text-end">Harga</span>
+      </div>
+
+      <ul>
+        {products.map((product, index) => {
+          const { attributes } = product;
+          const useLabel = attributes.use
+            ? (dict.use[attributes.use as keyof typeof dict.use] ?? attributes.use)
+            : '—';
+
+          return (
+            <li
+              key={product.id}
+              className="row-hoverable group relative border-b border-[var(--color-rule)]"
+            >
+              <span className="row-marker" aria-hidden="true" />
+
+              <Link
+                href={localePath(locale, `/products/${product.handle}`)}
+                className="grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 px-2 py-4 sm:grid-cols-[2.5rem_1fr_4rem_6rem_8rem]"
+              >
+                <span className="meta num">{String(index + 1).padStart(2, '0')}</span>
+
+                <span className="min-w-0">
+                  <span className="block truncate text-[length:var(--text-row)] font-medium tracking-[-0.01em]">
+                    {product.title}
+                  </span>
+                  <span className="meta mt-0.5 block sm:hidden">
+                    {[
+                      attributes.category
+                        ? categoryLabel(attributes.category as CategorySlug, locale)
+                        : null,
+                      inseamLabel(attributes.inseamInches),
+                      useLabel,
+                    ]
+                      .filter((part) => part && part !== '—')
+                      .join(' · ')}
+                  </span>
+                  {!product.availableForSale && (
+                    <span className="meta mt-0.5 block text-[var(--color-critical)]">
+                      {dict.product.soldOut}
+                    </span>
+                  )}
+                </span>
+
+                <span className="measure num hidden text-end text-[length:var(--text-meta)] sm:block">
+                  {inseamLabel(attributes.inseamInches)}
+                </span>
+
+                <span className="meta hidden sm:block">{useLabel}</span>
+
+                <span className="measure num text-end text-[length:var(--text-meta)]">
+                  {formatMoneyRange(product.priceRange.min, product.priceRange.max)}
+                </span>
+              </Link>
+
+              {/* Reveal panel. Pointer-events off so it never blocks the row. */}
+              {product.featuredImage ? (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute end-[9rem] top-1/2 hidden h-40 w-32 -translate-y-1/2 overflow-hidden opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 lg:block"
+                >
+                  <Image
+                    src={product.featuredImage.url}
+                    alt=""
+                    fill
+                    sizes="128px"
+                    className="object-cover"
+                  />
+                </span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

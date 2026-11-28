@@ -1,44 +1,34 @@
-import type { Metadata, Viewport } from 'next';
+import type { Viewport } from 'next';
 
-import { clientEnv } from '@/lib/env';
+import { archivo, chivoMono } from './fonts';
 import './globals.css';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(clientEnv.NEXT_PUBLIC_SITE_URL),
-  title: {
-    default: `${clientEnv.NEXT_PUBLIC_STORE_NAME} — Running apparel`,
-    template: `%s — ${clientEnv.NEXT_PUBLIC_STORE_NAME}`,
-  },
-  description: 'Running apparel made in Indonesia.',
-  robots: {
-    // The storefront is not public yet. Flip this on at launch; shipping a
-    // staging build to Google is a mistake that takes weeks to undo.
-    index: false,
-    follow: false,
-  },
-};
+/**
+ * Root layout. Owns the document shell and nothing else — language, metadata
+ * and chrome belong to `[locale]/layout.tsx`, which knows which locale it is.
+ *
+ * `lang` is set here to the default and overridden per locale by the nested
+ * layout's metadata, so a crawler never sees a document with no language.
+ */
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#111318' },
+    { media: '(prefers-color-scheme: light)', color: '#fbfaf7' },
+    { media: '(prefers-color-scheme: dark)', color: '#1a1c22' },
   ],
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
-      <body>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded focus:bg-[var(--color-ink)] focus:px-4 focus:py-2 focus:text-[var(--color-surface)]"
-        >
-          Lewati ke konten
-        </a>
-        {children}
-      </body>
+    <html
+      lang="id"
+      className={`${archivo.variable} ${chivoMono.variable}`}
+      style={{ fontFamily: archivo.style.fontFamily }}
+    >
+      <body>{children}</body>
     </html>
   );
 }
