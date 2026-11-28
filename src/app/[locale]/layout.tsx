@@ -23,7 +23,7 @@ export async function generateMetadata({
 
   const description =
     locale === 'id'
-      ? 'Apparel lari yang dibuat di Indonesia. Dipilih berdasarkan inseam dan jenis lari.'
+      ? 'Apparel lari yang dibuat di Indonesia. Dipilih berdasarkan panjang kaki dan jenis lari.'
       : 'Running apparel made in Indonesia. Chosen by inseam and effort.';
 
   return {

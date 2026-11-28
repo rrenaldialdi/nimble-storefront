@@ -25,7 +25,7 @@ const id = {
   },
   home: {
     indexHeading: 'Indeks Produk',
-    indexNote: 'Pilih berdasarkan inseam dan jenis lari.',
+    indexNote: 'Pilih berdasarkan panjang kaki dan jenis lari.',
     viewProduct: 'Lihat produk',
   },
   product: {
@@ -39,7 +39,7 @@ const id = {
     outOfStockSize: 'Ukuran ini habis',
     lowStock: 'Sisa {count}',
     specifications: 'Spesifikasi',
-    inseam: 'Inseam',
+    inseam: 'Panjang kaki',
     use: 'Jenis',
     gender: 'Gender',
     sku: 'SKU',
@@ -78,7 +78,7 @@ const id = {
   filters: {
     title: 'Filter',
     category: 'Kategori',
-    inseam: 'Inseam',
+    inseam: 'Panjang kaki',
     use: 'Jenis',
     gender: 'Gender',
     clear: 'Hapus filter',

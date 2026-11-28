@@ -31,7 +31,11 @@ const SPECS = [
     id: 'Recycled polyester, ringan dan cepat kering',
     en: 'Recycled polyester, light and quick drying',
   },
-  { value: '3" / 5"', id: 'Dua pilihan inseam', en: 'Two inseam options' },
+  {
+    value: '3" / 5"',
+    id: 'Dua panjang kaki: setengah paha atau atas lutut',
+    en: 'Two inseams: mid-thigh or above the knee',
+  },
   { value: 'XS–XL', id: 'Dipotong unisex', en: 'Cut unisex' },
   {
     value: '±1–3 cm',
@@ -194,7 +198,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="border-t border-[var(--color-rule)]">
         <div className="mx-auto flex max-w-[82rem] flex-wrap items-center justify-between gap-6 px-4 py-20 sm:px-6">
           <p className="max-w-[18ch] text-[length:var(--text-title)] leading-[1.1] font-medium tracking-[-0.03em]">
-            {id ? 'Pilih inseam-mu.' : 'Pick your inseam.'}
+            {id ? 'Pilih panjangmu.' : 'Pick your length.'}
           </p>
           <Link
             href={localePath(locale, '/shop')}

@@ -1,5 +1,7 @@
+import type { Locale } from '@/lib/i18n/config';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import type { SizeChart } from '@/lib/shopify/types';
+import { InseamDiagram } from './InseamDiagram';
 
 /**
  * Size guide.
@@ -11,15 +13,31 @@ import type { SizeChart } from '@/lib/shopify/types';
  * needed it.
  *
  * `<details>` so it works with JavaScript off and is keyboard operable for free.
+ *
+ * Opens with the inseam diagram rather than the table. The table answers "which
+ * size", but the question that comes first on a brand that names its garments
+ * by inseam is "measured from where" — and that one has a one-picture answer.
  */
-export function SizeGuide({ chart, dict }: { chart: SizeChart; dict: Dictionary }) {
+export function SizeGuide({
+  chart,
+  dict,
+  locale,
+  inseamInches,
+}: {
+  chart: SizeChart;
+  dict: Dictionary;
+  locale: Locale;
+  inseamInches: number | null;
+}) {
   return (
     <details className="mt-6 border-t border-[var(--color-rule)]">
       <summary className="meta cursor-pointer list-none py-3 hover:text-[var(--color-ink)] [&::-webkit-details-marker]:hidden">
         {dict.product.sizeGuide} ↓
       </summary>
 
-      <div className="overflow-x-auto pb-4">
+      {inseamInches !== null && <InseamDiagram inches={inseamInches} locale={locale} />}
+
+      <div className="mt-5 overflow-x-auto pb-4">
         <table className="w-full border-collapse text-left">
           <caption className="sr-only">
             {dict.product.sizeGuide} — {chart.unit}
@@ -60,7 +78,9 @@ export function SizeGuide({ chart, dict }: { chart: SizeChart; dict: Dictionary 
 
         {chart.tolerance && (
           <p className="meta mt-3 tracking-normal normal-case">
-            Toleransi produksi {chart.tolerance}.
+            {locale === 'id'
+              ? `Toleransi produksi ${chart.tolerance}.`
+              : `Production tolerance ${chart.tolerance}.`}
           </p>
         )}
       </div>

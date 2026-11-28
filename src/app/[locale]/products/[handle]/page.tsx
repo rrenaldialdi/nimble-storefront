@@ -6,6 +6,7 @@ import { ProductPurchase } from '@/components/commerce/ProductPurchase';
 import { SizeGuide } from '@/components/commerce/SizeGuide';
 import { isLocale, LOCALES, LOCALE_TAGS, localePath, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
+import { describeInseam, inseamLabel } from '@/lib/inseam';
 import { getProduct, listAllProductHandles } from '@/lib/shopify';
 import { categoryLabel, type CategorySlug } from '@/lib/taxonomy';
 
@@ -83,7 +84,10 @@ export default async function ProductPage({
     });
   }
   if (attributes.inseamInches !== null) {
-    specs.push({ label: dict.product.inseam, value: `${attributes.inseamInches}"` });
+    specs.push({
+      label: inseamLabel(typedLocale),
+      value: describeInseam(attributes.inseamInches, typedLocale)!,
+    });
   }
   if (attributes.use) {
     specs.push({
@@ -142,7 +146,14 @@ export default async function ProductPage({
 
           <ProductPurchase product={product} dict={dict} />
 
-          {product.sizeChart && <SizeGuide chart={product.sizeChart} dict={dict} />}
+          {product.sizeChart && (
+            <SizeGuide
+              chart={product.sizeChart}
+              dict={dict}
+              locale={typedLocale}
+              inseamInches={attributes.inseamInches}
+            />
+          )}
 
           {specs.length > 0 && (
             <section className="mt-10">

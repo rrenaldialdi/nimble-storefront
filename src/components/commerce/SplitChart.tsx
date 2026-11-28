@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { localePath, type Locale } from '@/lib/i18n/config';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
+import { describeInseam, inseamLabel } from '@/lib/inseam';
 import { formatMoneyRange } from '@/lib/money';
 import type { ProductSummary } from '@/lib/shopify/types';
 import { categoryLabel, type CategorySlug } from '@/lib/taxonomy';
@@ -30,8 +31,10 @@ import { categoryLabel, type CategorySlug } from '@/lib/taxonomy';
  * always present, covering nothing.
  */
 
-function inseamLabel(value: number | null): string {
-  return value === null ? '—' : `${value}"`;
+function inseamCell(value: number | null, locale: Locale): string {
+  // Inches and centimetres, no landmark: the chart is a dense row of columns
+  // and "mid-thigh" would wrap into the one beside it.
+  return describeInseam(value, locale, { detail: false }) ?? '—';
 }
 
 /** 'black grey' -> 'Black Grey'. Colour facets are stored as lowercase slugs. */
@@ -71,7 +74,7 @@ export function SplitChart({
         <span className="meta">No</span>
         <span />
         <span className="meta">Produk / Warna</span>
-        <span className="meta text-end">{dict.product.inseam}</span>
+        <span className="meta text-end">{inseamLabel(locale)}</span>
         <span className="meta">{dict.product.use}</span>
         <span className="meta text-end">Harga</span>
       </div>
@@ -125,7 +128,7 @@ export function SplitChart({
                       attributes.category
                         ? categoryLabel(attributes.category as CategorySlug, locale)
                         : null,
-                      inseamLabel(attributes.inseamInches),
+                      inseamCell(attributes.inseamInches, locale),
                       useLabel,
                     ]
                       .filter((part) => part && part !== '—')
@@ -139,7 +142,7 @@ export function SplitChart({
                 </span>
 
                 <span className="measure num hidden text-end text-[length:var(--text-meta)] sm:block">
-                  {inseamLabel(attributes.inseamInches)}
+                  {inseamCell(attributes.inseamInches, locale)}
                 </span>
 
                 <span className="meta hidden sm:block">{useLabel}</span>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useCallback, useId, useState } from 'react';
 
+import { describeInseam, inseamLabel } from '@/lib/inseam';
 import { formatMoney } from '@/lib/money';
 import { localePath, type Locale } from '@/lib/i18n/config';
 import type { Product } from '@/lib/shopify';
@@ -51,7 +52,7 @@ function calloutsFor(product: Product, locale: Locale): Callout[] {
     product.composition
       ? { label: id ? 'Komposisi' : 'Composition', value: product.composition }
       : null,
-    inseam ? { label: 'Inseam', value: `${inseam}"` } : null,
+    inseam ? { label: inseamLabel(locale), value: describeInseam(inseam, locale)! } : null,
     product.attributes.use
       ? { label: id ? 'Untuk' : 'Built for', value: product.attributes.use }
       : null,

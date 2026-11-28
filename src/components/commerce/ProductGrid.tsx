@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { localePath, type Locale } from '@/lib/i18n/config';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
+import { describeInseam } from '@/lib/inseam';
 import { formatMoneyRange } from '@/lib/money';
 import type { ProductSummary } from '@/lib/shopify/types';
 
@@ -53,7 +54,7 @@ export function ProductGrid({
     <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
       {products.map((product, index) => {
         const colour = colourLabel(product.attributes.colorFamily);
-        const inseam = product.attributes.inseamInches;
+        const inseam = describeInseam(product.attributes.inseamInches, locale, { detail: false });
         const use = product.attributes.use
           ? (dict.use[product.attributes.use as keyof typeof dict.use] ?? product.attributes.use)
           : null;
@@ -104,7 +105,7 @@ export function ProductGrid({
               </h3>
 
               <p className="meta mt-1">
-                {[colour, inseam !== null ? `${inseam}"` : null, use].filter(Boolean).join(' · ')}
+                {[colour, inseam, use].filter(Boolean).join(' · ')}
               </p>
             </Link>
           </li>
