@@ -179,7 +179,7 @@ const en: Dictionary = {
     use: 'Use',
     gender: 'Gender',
     clear: 'Clear filters',
-    results: '{count} products',
+    results: '{count} product{s}',
     noResults: 'Nothing matches these filters yet.',
   },
   use: {

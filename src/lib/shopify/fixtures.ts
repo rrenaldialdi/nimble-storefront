@@ -299,13 +299,32 @@ function buildProduct(seed: FixtureSeed): Product {
 
 export const fixtureProducts: Product[] = SEEDS.map(buildProduct);
 
+/**
+ * Publish dates for the fixtures.
+ *
+ * Spread across the New window deliberately: with one date every product is
+ * either in the New collection or none is, and the collection is never seen
+ * doing its job before the real store is connected.
+ */
+const PUBLISHED_AT: Record<string, string> = {
+  'agile-3-race-shorts-black': '2026-11-20T00:00:00.000Z',
+  'agile-3-race-shorts-grey': '2026-11-20T00:00:00.000Z',
+  'thrive-half-tight-blue': '2026-11-05T00:00:00.000Z',
+};
+const DEFAULT_PUBLISHED_AT = '2026-04-01T00:00:00.000Z';
+
 export const fixtureProductSummaries: ProductSummary[] = fixtureProducts.map((product) => ({
   id: product.id,
   handle: product.handle,
   title: product.title,
   featuredImage: product.featuredImage,
   priceRange: product.priceRange,
+  // No fixture is discounted: NIMBLE's listings show no struck-through prices,
+  // and inventing one would put a fake markdown in front of the client.
+  compareAtPrice: null,
   availableForSale: product.availableForSale,
+  publishedAt: PUBLISHED_AT[product.handle] ?? DEFAULT_PUBLISHED_AT,
+  tags: product.tags,
   attributes: product.attributes,
 }));
 

@@ -182,16 +182,30 @@ export function normalizeProductSummary(raw: Raw): ProductSummary {
 
   // Summaries deliberately carry no metafields: fabric, care and the size chart
   // are detail-page concerns, and a grid of 40 products should not pay for them.
+  //
+  // They DO carry the publish date, the compare-at price and the tags, because
+  // the New, Sale and Back in Stock collections are decided from those and a
+  // second round trip per card to find out would be absurd.
+  const compareAtRaw = raw.compareAtPriceRange?.minVariantPrice?.amount;
+  const compareAt = compareAtRaw ? parseMoney(compareAtRaw, currency) : null;
+  const min = parseMoney(raw.priceRange?.minVariantPrice?.amount ?? '0', currency);
+
   return {
     id: String(raw.id),
     handle: raw.handle,
     title,
     featuredImage: normalizeImage(raw.featuredImage, title),
     priceRange: {
-      min: parseMoney(raw.priceRange?.minVariantPrice?.amount ?? '0', currency),
+      min,
       max: parseMoney(raw.priceRange?.maxVariantPrice?.amount ?? '0', currency),
     },
+    // Shopify returns a compare-at equal to the price on undiscounted products
+    // rather than null, so it is normalised away here. Left in, every product
+    // would read as on sale at 0% off.
+    compareAtPrice: compareAt && compareAt.amount > min.amount ? compareAt : null,
     availableForSale: Boolean(raw.availableForSale),
+    publishedAt: typeof raw.publishedAt === 'string' ? raw.publishedAt : null,
+    tags,
     attributes: deriveAttributes({ tags, productType: raw.productType, skus }),
   };
 }

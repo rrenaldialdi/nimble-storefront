@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Monogram } from '@/components/brand/Monogram';
 import { Wordmark } from '@/components/brand/Wordmark';
 import { useCart } from '@/components/cart/CartProvider';
+import { ShopMenu } from './ShopMenu';
 import { LOCALES, LOCALE_SHORT, localePath, stripLocale, type Locale } from '@/lib/i18n/config';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 
@@ -66,6 +67,7 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </Link>
 
           <nav aria-label={dict.nav.menu} className="hidden items-center gap-5 sm:flex">
+            <ShopMenu locale={locale} />
             {links.map((link) => (
               <Link
                 key={link.href}

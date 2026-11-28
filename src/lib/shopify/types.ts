@@ -122,7 +122,13 @@ export interface ProductSummary {
   title: string;
   featuredImage: Image | null;
   priceRange: { min: Money; max: Money };
+  /** Set only when the product is discounted. Drives the Sale collection. */
+  compareAtPrice: Money | null;
   availableForSale: boolean;
+  /** ISO 8601. Drives the New collection, which is computed, never tagged. */
+  publishedAt: string | null;
+  /** Raw tags. The Back in Stock flag is read from these. */
+  tags: string[];
   attributes: ProductAttributes;
 }
 

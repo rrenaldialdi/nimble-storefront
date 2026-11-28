@@ -113,6 +113,7 @@ const PRODUCT_SUMMARY_FRAGMENT = /* GraphQL */ `
     availableForSale
     tags
     productType
+    publishedAt
     featuredImage {
       ...ImageFields
     }
@@ -121,6 +122,11 @@ const PRODUCT_SUMMARY_FRAGMENT = /* GraphQL */ `
         ...MoneyFields
       }
       maxVariantPrice {
+        ...MoneyFields
+      }
+    }
+    compareAtPriceRange {
+      minVariantPrice {
         ...MoneyFields
       }
     }
