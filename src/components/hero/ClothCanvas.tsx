@@ -115,7 +115,12 @@ export function ClothCanvas({ className }: { className?: string }) {
       gl.uniform2f(uResolution, width, height);
       // Pitch is set in CSS pixels so the screen keeps the same density on a
       // phone as on a laptop, rather than getting finer with device ratio.
-      gl.uniform1f(uDotFrequency, Math.max(canvas.clientHeight, 1) / 11);
+      //
+      // 16px, not 11. At 11 the screen is so fine it reads as a photograph of
+      // cloth and the halftone — the one thing tying the hero to the mark —
+      // disappears. Past about 20 the dots merge into a lattice and the folds
+      // go with them.
+      gl.uniform1f(uDotFrequency, Math.max(canvas.clientHeight, 1) / 16);
     };
 
     const pointer = { x: 0, y: 0 };
