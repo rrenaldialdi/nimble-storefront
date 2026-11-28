@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { Monogram } from '@/components/brand/Monogram';
+import { Wordmark } from '@/components/brand/Wordmark';
 import { localePath, type Locale } from '@/lib/i18n/config';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 
@@ -11,7 +13,10 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       <div className="mx-auto max-w-[82rem] px-4 py-10 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-8">
           <div>
-            <p className="text-[length:var(--text-lead)] font-bold tracking-[-0.04em]">NIMBLE</p>
+            <div className="flex items-center gap-2.5">
+              <Monogram title={null} className="h-8 w-8 text-[var(--color-ink)]" />
+              <Wordmark />
+            </div>
             <p className="meta mt-1 tracking-normal normal-case">Kab. Tangerang, Indonesia</p>
           </div>
 

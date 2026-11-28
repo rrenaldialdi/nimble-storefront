@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { Monogram } from '@/components/brand/Monogram';
+import { Wordmark } from '@/components/brand/Wordmark';
 import { useCart } from '@/components/cart/CartProvider';
 import { LOCALES, LOCALE_SHORT, localePath, stripLocale, type Locale } from '@/lib/i18n/config';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
@@ -35,9 +37,11 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         <div className="flex items-center gap-4 py-3">
           <Link
             href={localePath(locale, '/')}
-            className="shrink-0 text-[length:var(--text-lead)] leading-none font-bold tracking-[-0.04em]"
+            aria-label="NIMBLE Running"
+            className="flex shrink-0 items-center gap-2.5"
           >
-            NIMBLE
+            <Monogram title={null} className="h-7 w-7 text-[var(--color-ink)]" />
+            <Wordmark />
           </Link>
 
           <nav aria-label={dict.nav.menu} className="hidden items-center gap-5 sm:flex">
