@@ -124,7 +124,7 @@ export function Stage({ products, locale }: { products: Product[]; locale: Local
         {/* Contact shadow, under the model and behind the annotations. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-[14%] left-1/2 h-14 w-[42%] max-w-[26rem] -translate-x-1/2 rounded-[50%] bg-[var(--color-stage-edge)] opacity-70 blur-2xl"
+          className="pointer-events-none absolute bottom-[14%] left-1/2 h-14 w-[42%] max-w-[26rem] -translate-x-1/2 rounded-[50%] bg-[var(--color-ink)] opacity-[0.13] blur-2xl"
         />
 
         {/* Annotations. Hidden below lg, where they would land on top of the

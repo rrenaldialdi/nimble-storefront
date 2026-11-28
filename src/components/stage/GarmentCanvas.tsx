@@ -152,9 +152,10 @@ export function GarmentCanvas({
         u_panelMix: { value: 0 },
         u_panelSweep: { value: 0 },
         // The cyclorama and its bounce. Keep these close to the page's own
-        // ground or the garment looks cut out and pasted on.
-        u_sky: { value: new Color(0.8, 0.82, 0.85) },
-        u_floor: { value: new Color(0.4, 0.41, 0.44) },
+        // ground or the garment looks cut out and pasted on — which is why
+        // they moved up when the page moved to white.
+        u_sky: { value: new Color(0.93, 0.93, 0.92) },
+        u_floor: { value: new Color(0.58, 0.58, 0.57) },
         u_roughness: { value: 0.72 },
         u_wireMix: { value: 0 },
         u_fade: { value: HIDDEN },

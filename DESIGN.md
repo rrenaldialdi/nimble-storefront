@@ -1,8 +1,14 @@
 # Design system — The Studio
 
-The world is a product studio: a grey seamless, one garment lit on it, and the
+The world is a product studio: a white seamless, one garment lit on it, and the
 measurements annotated beside it the way a tech pack annotates a drawing. The
 page is quiet so the garment is the only thing in frame carrying colour.
+
+The ground is pure white and the ink is a warm near-black, not a blue-black —
+read off the reference the client chose (dumaofficial.com). Two decisions carry
+most of the "clean": the ground is untinted, so nothing competes with the
+product, and **nothing is rounded**. Every button, field and tile has a zero
+radius.
 
 This replaced the earlier *Pace Band* direction — a printed split chart in
 blue-black on warm paper, with a shader hero. Pace Band was coherent on its own
