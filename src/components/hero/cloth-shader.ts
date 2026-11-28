@@ -30,6 +30,7 @@ uniform vec3  u_ground;
 uniform vec3  u_sheen;
 uniform vec3  u_accent;
 uniform float u_accentAmount;
+uniform float u_dotFrequency;
 
 out vec4 fragColor;
 
@@ -123,13 +124,62 @@ void main() {
   // Weave. High frequency, very low amplitude — felt rather than seen.
   float weave = (sin(sp.x * 520.0) * sin(sp.y * 520.0)) * 0.007;
 
-  vec3 colour = u_ground;
-  colour += u_sheen * (lambert * 0.5 + sheen);
-  colour += u_accent * rim * u_accentAmount;
-  colour += weave;
+  // Luminance of the lit cloth. This is the image the halftone screens.
+  float lum = lambert * 0.72 + sheen * 1.6 + rim * 0.22 + weave;
+  lum = clamp(lum, 0.0, 1.0);
 
-  // Hold the top of the frame darker so the wordmark over it stays legible.
-  colour *= mix(0.72, 1.06, smoothstep(0.0, 0.85, uv.y));
+  // Density ramp. uv.y is 0 at the BOTTOM in GL, so this runs the screen dense
+  // along the top edge and clear at the bottom — matching the brand mark, and
+  // leaving the wordmark and tagline on settled ground.
+  float fade = smoothstep(0.02, 0.92, uv.y);
+  lum *= fade;
+
+  // --- Halftone --------------------------------------------------------
+  // The mark is a dithered image, not a dot grid: its dots vary because they
+  // sample a picture underneath. Same here — dot AREA tracks the cloth's
+  // luminance, so folds read as bright clusters and shadows thin out.
+  //
+  // The screen is rotated off-axis. A grid aligned to the pixel axes reads as
+  // a regular polka pattern, which is exactly what makes cheap halftones look
+  // cheap.
+  float ang = 0.4363; // ~25 degrees
+  mat2 screenRot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
+  vec2 cellUv = screenRot * vec2(uv.x * aspect, uv.y) * u_dotFrequency;
+
+  vec2 cell = fract(cellUv) - 0.5;
+  // Jitter each cell slightly so the lattice never resolves into rows.
+  vec2 id = floor(cellUv);
+  float jitter = fract(sin(dot(id, vec2(41.3, 289.1))) * 43758.5453);
+  cell += (jitter - 0.5) * 0.14;
+
+  // Area proportional to luminance means radius follows its square root.
+  // Lifted slightly off zero so the sparse regions still carry a faint screen
+  // rather than cutting to flat navy.
+  float radius = sqrt(lum) * 0.72;
+  float d = length(cell);
+  // Softness scales with cell size so dots stay smooth at every resolution.
+  float aa = fwidth(d) * 1.4 + 0.004;
+  float dot_ = smoothstep(radius + aa, radius - aa, d);
+
+  // --- Compose ---------------------------------------------------------
+  vec3 colour = u_ground;
+
+  // A faint continuous wash under the screen, so the frame is not pure dots
+  // and the cloth still reads as a lit surface.
+  colour += u_sheen * lum * 0.3;
+
+  // The dots. The mark's screen is luminous, so these run bright and gain
+  // further where the cloth catches light — the brightest clusters sit on the
+  // fold crests, which is what makes the field read as an image rather than a
+  // pattern.
+  vec3 dotColour = mix(u_accent * 0.48, u_accent * 1.16, lum);
+  colour = mix(colour, dotColour, dot_ * (0.45 + lum * 0.55));
+
+  colour += u_accent * rim * u_accentAmount * fade;
+
+  // Ease the very top edge down so the screen slides under the header instead
+  // of butting against it.
+  colour *= mix(1.0, 0.78, smoothstep(0.84, 1.0, uv.y));
 
   // Dither before the 8-bit write, or wide soft gradients band visibly.
   float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) / 255.0;

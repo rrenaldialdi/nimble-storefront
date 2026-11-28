@@ -179,8 +179,9 @@ export function normalizeProductSummary(raw: Raw): ProductSummary {
     .map((v: Raw) => v?.sku)
     .filter((sku: unknown): sku is string => typeof sku === 'string' && sku.length > 0);
   const currency = raw.priceRange?.minVariantPrice?.currencyCode ?? 'IDR';
-  const metafields = metafieldMap(raw.metafields);
 
+  // Summaries deliberately carry no metafields: fabric, care and the size chart
+  // are detail-page concerns, and a grid of 40 products should not pay for them.
   return {
     id: String(raw.id),
     handle: raw.handle,

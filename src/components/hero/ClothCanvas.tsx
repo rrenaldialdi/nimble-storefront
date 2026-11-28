@@ -90,11 +90,12 @@ export function ClothCanvas({ className }: { className?: string }) {
 
     // The hero keeps one palette in both colour schemes. It is a stated dark
     // block, the way a brand's hero photograph is, not a themed surface.
-    gl.uniform3f(uniform('u_ground'), 0.063, 0.071, 0.094);
-    gl.uniform3f(uniform('u_sheen'), 0.38, 0.41, 0.49);
-    gl.uniform3f(uniform('u_accent'), 0.84, 1.0, 0.24);
-    gl.uniform1f(uniform('u_accentAmount'), 0.09);
+    gl.uniform3f(uniform('u_ground'), 0.055, 0.072, 0.118);
+    gl.uniform3f(uniform('u_sheen'), 0.20, 0.31, 0.46);
+    gl.uniform3f(uniform('u_accent'), 0.33, 0.73, 0.95);
+    gl.uniform1f(uniform('u_accentAmount'), 0.1);
 
+    const uDotFrequency = uniform('u_dotFrequency');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let width = 0;
@@ -112,6 +113,9 @@ export function ClothCanvas({ className }: { className?: string }) {
       canvas.height = height;
       gl.viewport(0, 0, width, height);
       gl.uniform2f(uResolution, width, height);
+      // Pitch is set in CSS pixels so the screen keeps the same density on a
+      // phone as on a laptop, rather than getting finer with device ratio.
+      gl.uniform1f(uDotFrequency, Math.max(canvas.clientHeight, 1) / 11);
     };
 
     const pointer = { x: 0, y: 0 };
