@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+
+/**
+ * PROVISIONAL TOKENS.
+ *
+ * These are a neutral working set, not the brand's design system. The real
+ * palette, type faces and scale land once the visual direction is chosen, and
+ * will be written to DESIGN.md at that point. Nothing here should be treated as
+ * a decision. Deliberately no display face yet — picking one before the
+ * direction would be the decision made by accident.
+ */
+
+@theme {
+  --color-ink: oklch(0.18 0.01 260);
+  --color-ink-muted: oklch(0.48 0.01 260);
+  --color-surface: oklch(0.99 0 0);
+  --color-surface-sunken: oklch(0.96 0.002 260);
+  --color-line: oklch(0.89 0.003 260);
+  --color-accent: oklch(0.55 0.17 250);
+  --color-positive: oklch(0.55 0.13 150);
+  --color-critical: oklch(0.55 0.19 25);
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --text-step--1: clamp(0.82rem, 0.8rem + 0.1vw, 0.88rem);
+  --text-step-0: clamp(0.95rem, 0.92rem + 0.15vw, 1rem);
+  --text-step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  --text-step-2: clamp(1.6rem, 1.4rem + 1vw, 2.2rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-ink: oklch(0.95 0.005 260);
+    --color-ink-muted: oklch(0.68 0.008 260);
+    --color-surface: oklch(0.16 0.008 260);
+    --color-surface-sunken: oklch(0.21 0.008 260);
+    --color-line: oklch(0.3 0.008 260);
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-ink: oklch(0.95 0.005 260);
+  --color-ink-muted: oklch(0.68 0.008 260);
+  --color-surface: oklch(0.16 0.008 260);
+  --color-surface-sunken: oklch(0.21 0.008 260);
+  --color-line: oklch(0.3 0.008 260);
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Theming the browser's own surfaces, rather than leaving them at their defaults. */
+::selection {
+  background-color: color-mix(in oklch, var(--color-accent) 24%, transparent);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Prices and quantities must not shimmy as digits change. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
