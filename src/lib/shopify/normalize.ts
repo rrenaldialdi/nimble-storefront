@@ -146,6 +146,9 @@ export function normalizeProduct(raw: Raw): Product {
     descriptionHtml: raw.descriptionHtml ?? '',
     availableForSale: Boolean(raw.availableForSale),
     featuredImage: normalizeImage(raw.featuredImage, title),
+    // Shopify only ever serves photographs. The render case exists for the
+    // fixture catalogue; see lib/shopify/fixtures.ts.
+    imagery: 'photograph',
     images: normalizeImages(raw.images?.nodes ?? [], title),
     options,
     variants,
@@ -195,6 +198,7 @@ export function normalizeProductSummary(raw: Raw): ProductSummary {
     handle: raw.handle,
     title,
     featuredImage: normalizeImage(raw.featuredImage, title),
+    imagery: 'photograph',
     priceRange: {
       min,
       max: parseMoney(raw.priceRange?.maxVariantPrice?.amount ?? '0', currency),

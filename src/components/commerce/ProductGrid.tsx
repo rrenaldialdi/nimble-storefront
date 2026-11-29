@@ -86,6 +86,15 @@ export function ProductGrid({
                     {dict.product.soldOut}
                   </span>
                 )}
+
+                {/* Says what the picture is. A shopper choosing between cuts
+                    should not have to work out which of these is a photograph
+                    of the garment and which is a model of it. */}
+                {product.imagery === 'render' && (
+                  <span className="absolute bottom-2 left-2 bg-[var(--color-paper)]/85 px-2 py-0.5 text-[0.65rem] font-medium tracking-[0.1em] text-[var(--color-ink-soft)] uppercase">
+                    {locale === 'id' ? 'Render 3D' : '3D render'}
+                  </span>
+                )}
               </div>
 
               {/* The signal marker: a rule that fills in on hover and focus. */}

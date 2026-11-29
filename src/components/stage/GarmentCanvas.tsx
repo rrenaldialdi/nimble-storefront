@@ -42,7 +42,10 @@ const MAX_PIXEL_RATIO = 2;
  */
 const COLOURWAYS: Record<string, string> = {
   black: '#34383f',
-  grey: '#8f949c',
+  // Darker than the garment reads in daylight: a mid grey on a white
+  // cyclorama loses its edges, and a product whose silhouette disappears is
+  // not a product photograph.
+  grey: '#82878f',
   blue: '#3a5a86',
   cream: '#ded5c7',
   white: '#e8e9ec',

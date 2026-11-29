@@ -145,6 +145,13 @@ export default async function ProductPage({
         </div>
 
         <div className="lg:sticky lg:top-24 lg:self-start">
+          {product.imagery === 'render' && (
+            <p className="meta mb-3 text-[var(--color-ink-faint)]">
+              {locale === 'id'
+                ? 'Gambar di samping render 3D, bukan foto produk'
+                : 'The images alongside are 3D renders, not photographs'}
+            </p>
+          )}
           <h1 className="display text-[length:var(--text-title)] leading-[1.1] font-medium">
             {product.title}
           </h1>

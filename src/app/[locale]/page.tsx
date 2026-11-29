@@ -112,8 +112,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         {!hasLiveStore() && (
           <p className="meta mt-6 max-w-[62ch] tracking-normal normal-case">
             {id
-              ? 'Nama, harga, dan ukuran di atas diambil dari toko marketplace Nimble. Sebagian foto diambil dari video produk Nimble; sisanya masih placeholder dan ditandai.'
-              : 'Names, prices and sizes above are read from Nimble’s marketplace shops. Some photographs are stills from Nimble’s own product video; the rest are placeholders, and say so.'}
+              ? 'Nama, harga, dan ukuran di atas diambil dari toko marketplace Nimble. Lima produk pakai foto dari video produk Nimble; lima sisanya pakai render 3D dan ditandai sebagai render.'
+              : 'Names, prices and sizes above are read from Nimble’s marketplace shops. Five products use stills from Nimble’s own product video; the other five use 3D renders, and say so.'}
           </p>
         )}
       </section>

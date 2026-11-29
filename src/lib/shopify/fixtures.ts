@@ -17,28 +17,47 @@ import type { Collection, Product, ProductSummary, SizeChart } from './types';
  *
  * Images are MIXED, and the distinction matters.
  *
- * Four garments — the black and charcoal race shorts and the grey and white
- * longsleeves — are stills pulled from the brand's own product video, which
- * the client supplied. Those are real photographs of the real garment.
+ * PHOTOGRAPHS — five garments. Stills pulled from the brand's own product
+ * video, which the client supplied: the 2-in-1 shorts in black and charcoal,
+ * the grey panelled and white longsleeves, and the socks. Real frames of the
+ * real garment.
  *
- * The rest are still generated placeholders, and they say so on their face. The
- * brand's marketplace photographs could not be copied in: Tokopedia serves them
- * from signed CDN URLs with roughly an hour's expiry, so they cannot be
- * hot-linked. See docs/ROADMAP.md for the shoot brief.
+ * RENDERS — the other five. The storefront already builds these garments in
+ * 3D for the stage, so the catalogue shows the same model rather than a blank
+ * tile. They are labelled as renders everywhere they appear, because a render
+ * is not a photograph and a shopper deciding on a cut deserves to know which
+ * one they are looking at.
  *
- * WHICH SHORTS. The footage shows a race short with a split hem in black and in
- * charcoal, but not its inseam, and this catalogue carries both a 3" Agile and a
- * 5" Movn. The stills are assigned by COLOUR, which is the only thing the video
- * settles. If the client confirms they are the 5", the fix is to move four
- * filenames — nothing else depends on it.
+ * WHICH SHORTS, AND WHY THEY MOVED. The footage shows a split-hem short in
+ * black and in charcoal, and in both a longer compression liner is visible
+ * under the outer short — which is what a 2-in-1 is. The stills were first
+ * assigned to the 3" race shorts on colour alone; the liner is better evidence
+ * than colour, so they now sit on the 2-in-1 products and the race shorts are
+ * rendered at their 3" cut. The video never states an inseam, so if the client
+ * says otherwise this is four filenames and nothing else.
+ *
+ * The 5" short, the half tight and the biker short are rendered from the
+ * nearest garment in `components/stage/garments.ts` with its limbs scaled.
+ * The shorts silhouette is evidenced by the footage; the two tights are the
+ * standard shape of that garment type, not a photograph of Nimble's.
  */
 
-/** Handles whose imagery is real photography rather than a generated placeholder. */
+/** Handles whose imagery is a photograph of the real garment. */
 export const PHOTOGRAPHED_HANDLES = new Set([
-  'agile-3-race-shorts-black',
-  'agile-3-race-shorts-grey',
+  'agile-2in1-shorts-black',
+  'agile-2in1-shorts-grey',
   'agile-longsleeve-tee-black-grey',
   'agile-longsleeve-tee-white-grey',
+  'movn-socks',
+]);
+
+/** Handles whose imagery is a 3D render of the garment, labelled as one. */
+export const RENDERED_HANDLES = new Set([
+  'agile-3-race-shorts-black',
+  'agile-3-race-shorts-grey',
+  'movn-5-shorts-black',
+  'thrive-half-tight-blue',
+  'movn-biker-short-women-cream',
 ]);
 
 export const FIXTURES_ARE_SYNTHETIC = true;
@@ -270,19 +289,19 @@ function buildProduct(seed: FixtureSeed): Product {
     image: null,
   }));
 
-  // Alt text says which kind of image it is. A screen reader user told "Agile
-  // 3\" Race Shorts in Black" has no way to know they are being described a
-  // grey rectangle, and the sighted label burned into the placeholder is the
-  // only thing carrying that today.
-  const real = PHOTOGRAPHED_HANDLES.has(seed.handle);
-  const images = real
+  // Alt text says which kind of image it is. A screen reader user told
+  // "Agile 3\" Race Shorts in Black" has no way to know whether they are being
+  // described a photograph or a model of one, and that is exactly the
+  // distinction a sighted shopper gets for free from the caption.
+  const photographed = PHOTOGRAPHED_HANDLES.has(seed.handle);
+  const images = photographed
     ? [
         image(seed.handle, `${seed.title} in ${seed.color}, worn`),
         image(`${seed.handle}-detail`, `${seed.title} — hem, logo and side split in close-up`),
       ]
     : [
-        image(seed.handle, `Placeholder for ${seed.title} in ${seed.color} — not a photograph`),
-        image(`${seed.handle}-detail`, `Placeholder detail for ${seed.title} — not a photograph`),
+        image(seed.handle, `3D render of ${seed.title} in ${seed.color} — not a photograph`),
+        image(`${seed.handle}-detail`, `3D render of ${seed.title}, turned — not a photograph`),
       ];
 
   return {
@@ -293,6 +312,7 @@ function buildProduct(seed: FixtureSeed): Product {
     descriptionHtml: `<p>${seed.description}</p>`,
     availableForSale: variants.some((v) => v.availableForSale),
     featuredImage: images[0] ?? null,
+    imagery: photographed ? 'photograph' : 'render',
     images,
     options: [
       {
@@ -348,6 +368,7 @@ export const fixtureProductSummaries: ProductSummary[] = fixtureProducts.map((pr
   handle: product.handle,
   title: product.title,
   featuredImage: product.featuredImage,
+  imagery: product.imagery,
   priceRange: product.priceRange,
   // No fixture is discounted: NIMBLE's listings show no struck-through prices,
   // and inventing one would put a fake markdown in front of the client.

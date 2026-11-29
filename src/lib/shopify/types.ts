@@ -22,6 +22,18 @@ export interface Image {
   height: number;
 }
 
+/**
+ * What a product's imagery actually is.
+ *
+ * A real store only ever has photographs, so this is 'photograph' for anything
+ * coming from Shopify. It exists because the fixture catalogue currently shows
+ * 3D renders for the garments the client has not photographed yet, and a
+ * shopper deciding on a cut should not have to guess which they are looking
+ * at. Saying so in the UI is cheap; letting someone believe a model is a
+ * photograph is not.
+ */
+export type Imagery = 'photograph' | 'render';
+
 /** A single selectable option value, e.g. Size = M. */
 export interface SelectedOption {
   name: string;
@@ -81,6 +93,7 @@ export interface Product {
   availableForSale: boolean;
   featuredImage: Image | null;
   images: Image[];
+  imagery: Imagery;
   options: ProductOption[];
   variants: ProductVariant[];
   priceRange: { min: Money; max: Money };
@@ -121,6 +134,7 @@ export interface ProductSummary {
   handle: string;
   title: string;
   featuredImage: Image | null;
+  imagery: Imagery;
   priceRange: { min: Money; max: Money };
   /** Set only when the product is discounted. Drives the Sale collection. */
   compareAtPrice: Money | null;
