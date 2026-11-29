@@ -48,22 +48,35 @@ masuk sebagai biaya tetap, bukan nol.
 langsung dari Shopify (atau Desty). Ganti foto produk di admin, web ikut
 berubah.
 
-**Banner promo, copy halaman depan, artikel hasil photoshoot: belum bisa
-sendiri.** Sekarang semuanya masih di dalam kode. Ini bukan sesuatu yang bisa
-"dilepas" begitu saja — harus dibangun.
+**Banner promo, strip pengumuman, dan artikel hasil photoshoot: sendiri juga.
+Sudah dibangun, 29 Nov 2026.**
 
-Cara yang disarankan: pakai **Shopify metaobject**. Nimble mengisi banner,
-jadwal promo, dan artikel dari admin Shopify yang sama dengan tempat mengurus
-produk. Tidak ada login kedua, tidak ada biaya layanan tambahan. Perlu dibangun
-sekali, setelah itu swalayan penuh.
+Semuanya memakai **Shopify metaobject**. Nimble mengisinya di admin Shopify yang
+sama dengan tempat mengurus produk — tidak ada login kedua, tidak ada biaya
+layanan tambahan, tidak perlu developer untuk satu banner.
+
+Tiga jenis yang sudah jalan:
+
+| Jenis         | Isinya                                            |
+| ------------- | ------------------------------------------------- |
+| `announcement` | Strip satu baris di paling atas halaman           |
+| `banner`       | Blok kampanye di beranda, dengan foto dan tombol  |
+| `editorial`    | Jurnal — lookbook dan artikel                     |
+
+Definisi field-nya lengkap di `docs/CONTENT.md`. Itu yang dipakai saat membuat
+metaobject-nya di admin.
+
+**Promo berjadwal sudah termasuk.** Setiap jenis punya `starts_at` dan
+`ends_at`. Promo payday, Black Friday, atau tanggal kembar hidup dan mati
+sendiri — tidak ada yang perlu begadang menekan tombol, dan tidak ada sale yang
+masih terpampang hari Senin padahal selesai Minggu malam.
+
+Dua bahasa dipakai lewat aplikasi **Translate & Adapt** milik Shopify sendiri,
+bukan dengan membuat dua entri per banner.
 
 Alternatifnya CMS terpisah (Sanity, Contentful). Lebih fleksibel untuk artikel
 panjang, tapi menambah satu langganan dan satu login lagi. Saran: jangan dulu,
 kecuali Nimble memang mau rutin menerbitkan artikel.
-
-Untuk promo berjadwal (payday, Black Friday, tanggal kembar), yang perlu ada di
-metaobject itu tanggal mulai dan selesai — supaya banner hidup dan mati sendiri
-tanpa ada yang harus begadang menekan tombol.
 
 ### 2.2 Tambah SKU — sendiri atau lewat developer?
 
@@ -151,8 +164,9 @@ saat berpisah jalan, Nimble tidak kehilangan tokonya.
 | Lokasi                    | Perlu alamat asli dari Nimble                                            |
 | Kontak                    | Perlu email dan nomor WA asli dari Nimble                                |
 | Syarat & Ketentuan        | Perlu isi dari Nimble — ini dokumen hukum, tidak boleh dikarang          |
-| Login / daftar akun       | Pakai Shopify Customer Accounts; baru bisa dipasang setelah toko aktif   |
-| Pengatur promo            | Shopify metaobject, seperti di 2.1                                       |
+| Login / daftar akun       | **Sudah dibangun**, tinggal dinyalakan saat toko aktif — lihat di bawah  |
+| Pengatur promo            | **Sudah jadi**, lihat 2.1 dan `docs/CONTENT.md`                          |
+| Sistem poin               | **Sudah dibangun**, tapi butuh satu keputusan — lihat di bawah           |
 
 **Soal "back in stock".** Tiga kategori lain dihitung sendiri oleh sistem, tapi
 yang ini tidak bisa — sistem perlu tahu barang itu *pernah* kosong lalu terisi
@@ -164,6 +178,46 @@ lagi, dan itu riwayat, bukan keadaan sekarang. Dua pilihan:
    penyimpanan data dan pekerjaan tambahan.
 
 Saran: mulai dari nomor 1. Kalau ternyata sering lupa, baru naikkan ke nomor 2.
+
+### Soal akun pelanggan
+
+Shopify sudah menghentikan akun pelanggan model lama — yang pakai email dan
+password di halaman toko sendiri. Penggantinya login tanpa password: pelanggan
+memasukkan email, Shopify mengirim kode sekali pakai. Halaman login-nya milik
+Shopify, jadi **web ini tidak pernah memegang password siapa pun.** Itu posisi
+keamanan yang lebih baik, dan sekarang juga satu-satunya pilihan.
+
+Yang sudah jadi: halaman akun, riwayat pesanan dengan status bayar dan status
+kirim terpisah, daftar alamat, dan halaman poin. Yang masih ditunggu: toko
+Shopify aktif, supaya ada tempat login-nya. Sementara ini ada mode demo supaya
+alurnya bisa dilihat dan dinilai sekarang.
+
+### Soal sistem poin — satu keputusan yang belum diambil
+
+Mesin poinnya sudah jadi dan teruji: perolehan, penukaran, kedaluwarsa 12 bulan,
+riwayat per transaksi, dan pemotongan langsung di keranjang. Angka programnya
+masih rancangan dan ditandai begitu di layar.
+
+**Yang perlu diputuskan: siapa yang menyimpan saldo poin.** Shopify tidak punya
+konsep poin sama sekali — dia tahu pesanan dan tahu ada kode diskon dipakai,
+tapi tidak tahu kode itu dibeli dengan 500 poin. Dua pilihan:
+
+1. **Database sendiri** (Postgres atau Redis, sekitar Rp0–150rb/bulan). Satu
+   tabel riwayat poin. Kode aplikasinya sudah disiapkan untuk ini — tinggal
+   diisi.
+2. **Aplikasi loyalty dari Shopify App Store** (Smile.io, LoyaltyLion). Lebih
+   cepat jalan, tapi ada biaya bulanan dan tetap perlu disambungkan karena web
+   ini headless.
+
+Sampai salah satu dipilih, saldo di layar dihitung dari riwayat pesanan saja —
+artinya **terlalu besar**, karena poin yang pernah ditukar tidak ikut dikurangi.
+Keterangan itu ditampilkan di halaman poin, bukan disembunyikan. Rinciannya di
+`docs/LOYALTY.md`.
+
+Satu hal lagi yang perlu masuk Syarat & Ketentuan sebelum program ini hidup:
+**apa yang terjadi pada poin kalau pesanan direfund.** Channel pembayaran
+Indonesia di Xendit sebagian besar tidak mendukung refund otomatis, jadi
+penarikan poinnya kemungkinan manual.
 
 ### Yang diminta tapi sebaiknya ditunda: currency picker
 
@@ -194,6 +248,11 @@ Tanpa ini pekerjaannya berhenti atau terpaksa diisi karangan:
    harganya tidak bisa diakses otomatis.
 7. **Target omzet per bulan**, untuk menentukan Basic atau Grow.
 8. **Konfirmasi kepemilikan akun** seperti di 2.4.
+9. **Persetujuan aturan poin**: 1 poin per Rp1.000 dan 100 poin = Rp10.000
+   berarti program ini mengembalikan **10% dari belanja**. Itu tinggi untuk
+   apparel. Kalau terlalu mahal, menurunkannya ke 2% cuma ganti satu angka.
+10. **Keputusan penyimpan saldo poin**: database sendiri atau aplikasi loyalty.
+11. **Aturan poin saat refund**, untuk masuk ke Syarat & Ketentuan.
 
 ---
 

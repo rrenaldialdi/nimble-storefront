@@ -2,6 +2,7 @@ import { parseMoney } from '@/lib/money';
 import { compareSizes, deriveAttributes } from '@/lib/taxonomy';
 import type {
   Cart,
+  CartDiscount,
   CartLine,
   Collection,
   Image,
@@ -258,6 +259,39 @@ function normalizeCartLine(raw: Raw): CartLine | null {
   };
 }
 
+/**
+ * The cart's discount, if any.
+ *
+ * Shopify keeps the code and the money it saved in two unrelated places, and
+ * a code the customer typed that does not apply still comes back in
+ * `discountCodes` with `applicable: false`. Only an applicable code with a
+ * non-zero allocation is a discount; anything else is a string the customer
+ * typed, and showing it as money off is a promise the checkout will break.
+ */
+function normalizeCartDiscount(raw: Raw, currency: string): CartDiscount | null {
+  const codes: Raw[] = Array.isArray(raw.discountCodes) ? raw.discountCodes : [];
+  const applied = codes.find((entry: Raw) => entry?.applicable && entry?.code);
+  if (!applied) return null;
+
+  const allocations: Raw[] = Array.isArray(raw.discountAllocations)
+    ? raw.discountAllocations
+    : [];
+  const amount = allocations.reduce((sum: number, allocation: Raw) => {
+    const value = Number.parseFloat(allocation?.discountedAmount?.amount ?? '0');
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
+
+  if (amount <= 0) return null;
+
+  return {
+    code: String(applied.code),
+    amount: { amount: Math.round(amount), currencyCode: currency },
+    // Shopify has no idea a code came from points. The loyalty layer reads
+    // that back from its own record; see lib/loyalty/actions.ts.
+    points: null,
+  };
+}
+
 export function normalizeCart(raw: Raw): Cart {
   const currency = raw.cost?.totalAmount?.currencyCode ?? 'IDR';
   const lines = (raw.lines?.nodes ?? [])
@@ -269,6 +303,7 @@ export function normalizeCart(raw: Raw): Cart {
     checkoutUrl: raw.checkoutUrl,
     totalQuantity: Number(raw.totalQuantity) || 0,
     lines,
+    discount: normalizeCartDiscount(raw, currency),
     cost: {
       subtotal: parseMoney(raw.cost?.subtotalAmount?.amount ?? '0', currency),
       tax: raw.cost?.totalTaxAmount

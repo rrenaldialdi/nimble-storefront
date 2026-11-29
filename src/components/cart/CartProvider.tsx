@@ -34,6 +34,14 @@ interface CartContextValue {
   close: () => void;
   add: (variantId: string, quantity?: number) => void;
   setQuantity: (lineId: string, quantity: number) => void;
+  /**
+   * Replaces the cart wholesale with one a server action returned.
+   *
+   * Points redemption changes the discount and the total but no line, so it
+   * has nothing to do optimistically and nothing to reconcile — it hands back
+   * the authoritative cart and this swaps it in.
+   */
+  replace: (cart: Cart) => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -145,6 +153,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       close: () => setIsOpen(false),
       add,
       setQuantity,
+      replace: setCart,
     }),
     [optimisticCart, isOpen, isPending, error, add, setQuantity],
   );

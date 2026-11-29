@@ -41,6 +41,44 @@ const serverSchema = z.object({
     .regex(/^\d{4}-\d{2}$/, 'Expected a version like 2026-10')
     .default('2026-10'),
 
+  /**
+   * Customer Accounts.
+   *
+   * The client ID identifies this storefront to Shopify's hosted, passwordless
+   * login. It is not a secret — it travels in the authorization URL — but it
+   * lives here rather than in NEXT_PUBLIC_* because nothing in the browser
+   * needs it: the whole handshake happens in route handlers.
+   *
+   * The secret is optional. With it this is a confidential client and the
+   * token request is authenticated with Basic; without it, PKCE alone carries
+   * the handshake, which is the supported public-client flow.
+   */
+  SHOPIFY_CUSTOMER_CLIENT_ID: z.string().min(1).optional(),
+  SHOPIFY_CUSTOMER_CLIENT_SECRET: z.string().min(1).optional(),
+  SHOPIFY_CUSTOMER_API_VERSION: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/, 'Expected a version like 2026-10')
+    .default('2026-10'),
+
+  /**
+   * Encrypts the account session cookie, which carries a live OAuth token.
+   * Rotating it signs everyone out, which is the correct behaviour for a
+   * secret that may have leaked.
+   */
+  SESSION_SECRET: z.string().min(32).optional(),
+
+  /**
+   * Admin API token. Write scope, and the only credential here that can change
+   * the store, so it never leaves the server and never reaches a Server Action
+   * argument. Needed only to mint the single-use discount codes that points
+   * redemption issues; the storefront reads nothing with it.
+   */
+  SHOPIFY_ADMIN_TOKEN: z.string().min(1).optional(),
+  SHOPIFY_ADMIN_API_VERSION: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/, 'Expected a version like 2026-10')
+    .default('2026-10'),
+
   /** Shared secret used to verify inbound Shopify webhook signatures. */
   SHOPIFY_WEBHOOK_SECRET: z.string().min(16).optional(),
 
@@ -111,4 +149,13 @@ export function serverEnv(): ServerEnv {
 export function hasLiveStore(): boolean {
   const env = serverEnv();
   return Boolean(env.SHOPIFY_STORE_DOMAIN && env.SHOPIFY_STOREFRONT_TOKEN);
+}
+
+/**
+ * True when the store can be written to. Points redemption mints a discount
+ * code, which is a write, so without this the cart falls back to simulating it.
+ */
+export function hasAdminAccess(): boolean {
+  const env = serverEnv();
+  return Boolean(env.SHOPIFY_STORE_DOMAIN && env.SHOPIFY_ADMIN_TOKEN);
 }

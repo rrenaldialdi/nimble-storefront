@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
 import { formatMoney } from '@/lib/money';
+import { PointsRedeem } from './PointsRedeem';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import { localePath, type Locale } from '@/lib/i18n/config';
 import { useCart } from './CartProvider';
@@ -21,7 +22,7 @@ import { useCart } from './CartProvider';
  */
 
 export function CartDrawer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
-  const { cart, isOpen, isPending, error, close, setQuantity } = useCart();
+  const { cart, isOpen, isPending, error, close, setQuantity, replace } = useCart();
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
 
@@ -185,7 +186,33 @@ export function CartDrawer({ locale, dict }: { locale: Locale; dict: Dictionary 
                 {formatMoney(cart.cost.subtotal)}
               </span>
             </div>
+
+            {cart.discount && (
+              <>
+                <div className="mt-1.5 flex items-baseline justify-between">
+                  <span className="meta">
+                    {cart.discount.points ? dict.points.redeemed : cart.discount.code}
+                  </span>
+                  <span className="measure num text-[length:var(--text-meta)]">
+                    −{formatMoney(cart.discount.amount)}
+                  </span>
+                </div>
+
+                {/* With a discount applied, the subtotal is no longer what the
+                    customer pays. Leaving the total off is how someone reaches
+                    checkout expecting a different number. */}
+                <div className="mt-2 flex items-baseline justify-between border-t border-[var(--color-rule)] pt-2">
+                  <span className="meta text-[var(--color-ink)]">{dict.cart.total}</span>
+                  <span className="measure num text-[length:var(--text-lead)] font-medium">
+                    {formatMoney(cart.cost.total)}
+                  </span>
+                </div>
+              </>
+            )}
+
             <p className="meta mt-1 tracking-normal normal-case">{dict.cart.shippingNote}</p>
+
+            <PointsRedeem cart={cart} locale={locale} dict={dict} onCart={replace} />
 
             {cart.checkoutUrl ? (
               <a

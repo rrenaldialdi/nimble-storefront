@@ -169,12 +169,28 @@ export interface CartLine {
   cost: { total: Money; amountPerQuantity: Money };
 }
 
+/**
+ * A discount on the cart.
+ *
+ * `points` is set only when the discount came from the loyalty programme. A
+ * manual promo code produces the same shape with `points: null`, which is what
+ * lets the drawer show "500 points applied" for one and just the code for the
+ * other without a second field to keep in sync.
+ */
+export interface CartDiscount {
+  code: string;
+  amount: Money;
+  points: number | null;
+}
+
 export interface Cart {
   id: string;
   /** Shopify-hosted checkout URL. Opaque to us — we only ever navigate to it. */
   checkoutUrl: string;
   totalQuantity: number;
   lines: CartLine[];
+  /** Null when nothing is applied. See CartDiscount. */
+  discount: CartDiscount | null;
   cost: {
     subtotal: Money;
     /** null until an address is known; Shopify calculates it at checkout. */

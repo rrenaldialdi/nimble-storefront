@@ -243,6 +243,15 @@ export const CART_FRAGMENT = /* GraphQL */ `
     id
     checkoutUrl
     totalQuantity
+    discountCodes {
+      code
+      applicable
+    }
+    discountAllocations {
+      discountedAmount {
+        ...MoneyFields
+      }
+    }
     cost {
       subtotalAmount {
         ...MoneyFields
@@ -297,6 +306,42 @@ export const GET_CART = /* GraphQL */ `
   query GetCart($id: ID!) {
     cart(id: $id) {
       ...CartFields
+    }
+  }
+`;
+
+/**
+ * Editable page content.
+ *
+ * Metaobjects are queried by type rather than by handle so that adding a second
+ * banner in the admin needs no deploy — the storefront asks for every banner
+ * and decides what is live from each one's own schedule.
+ *
+ * `@inContext(language:)` is what makes the Indonesian and English copy come
+ * from Shopify's own translations rather than from two sets of fields the
+ * client would have to keep in sync by hand.
+ */
+export const LIST_METAOBJECTS = /* GraphQL */ `
+  ${IMAGE_FRAGMENT}
+  query ListMetaobjects($type: String!, $first: Int!, $language: LanguageCode!)
+  @inContext(language: $language) {
+    metaobjects(type: $type, first: $first) {
+      nodes {
+        id
+        handle
+        type
+        fields {
+          key
+          value
+          reference {
+            ... on MediaImage {
+              image {
+                ...ImageFields
+              }
+            }
+          }
+        }
+      }
     }
   }
 `;

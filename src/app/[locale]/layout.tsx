@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation';
 
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { CartProvider } from '@/components/cart/CartProvider';
+import { AnnouncementBar } from '@/components/content/AnnouncementBar';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
+import { getAnnouncement } from '@/lib/content';
 import { clientEnv } from '@/lib/env';
 import { isLocale, LOCALES, LOCALE_TAGS, localePath } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -63,6 +65,11 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
 
   const dict = getDictionary(locale);
+  // Scheduled content only. Deliberately NOT the signed-in customer: reading
+  // the session cookie here would make every page in the app dynamic, and the
+  // only thing it would buy is the word on one header link. /account decides
+  // what to show once the customer is actually there.
+  const announcement = await getAnnouncement(locale);
 
   return (
     <CartProvider>
@@ -72,6 +79,13 @@ export default async function LocaleLayout({
       >
         {dict.nav.skipToContent}
       </a>
+      {announcement && (
+        <AnnouncementBar
+          announcement={announcement}
+          locale={locale}
+          dismissLabel={dict.content.dismiss}
+        />
+      )}
       <Header locale={locale} dict={dict} />
       <main id="main">{children}</main>
       <Footer locale={locale} dict={dict} />

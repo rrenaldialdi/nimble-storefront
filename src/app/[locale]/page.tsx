@@ -2,8 +2,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ProductGrid } from '@/components/commerce/ProductGrid';
+import { BannerBoard } from '@/components/content/BannerBoard';
+import { EditorialStrip } from '@/components/content/EditorialStrip';
 import { Stage } from '@/components/stage/Stage';
 import { SHOWCASE_HANDLES } from '@/components/stage/handles';
+import { getBanners, getEditorials } from '@/lib/content';
 import { hasLiveStore } from '@/lib/env';
 import { isLocale, localePath } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -50,6 +53,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const dict = getDictionary(locale);
   const { items } = await listProducts({ first: 24 });
+  // Campaign content, authored by the client in Shopify admin. Both are
+  // scheduled, so an ended promo disappears without anyone remembering to
+  // take it down.
+  const [banners, editorials] = await Promise.all([
+    getBanners(locale),
+    getEditorials(locale, { first: 3 }),
+  ]);
   // One garment per collection, loaded in full: the stage annotates fabric and
   // composition, which the list query deliberately does not carry.
   const staged = (await Promise.all(SHOWCASE_HANDLES.map((handle) => getProduct(handle)))).filter(
@@ -93,6 +103,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </p>
       </section>
 
+      <BannerBoard banners={banners} locale={locale} />
+
       {/* The full catalogue, reachable without leaving the homepage.
 
           The scrolling marquee that used to sit here is gone. It was the one
@@ -117,6 +129,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </p>
         )}
       </section>
+
+      <EditorialStrip
+        editorials={editorials}
+        locale={locale}
+        heading={dict.content.journalHeading}
+      />
 
       {/* Spec band. Vonder puts its product details in a four-up grid; here the
           numbers are real ones pulled from the brand's own listings. */}

@@ -68,3 +68,25 @@ export const REMOVE_CART_LINES = /* GraphQL */ `
     }
   }
 `;
+
+/**
+ * Applies or clears discount codes on a cart.
+ *
+ * Shopify replaces the whole set rather than adding to it, so clearing a
+ * redemption is this same mutation with an empty array. A code it refuses
+ * comes back with `applicable: false` and HTTP 200 — never as an error.
+ */
+export const UPDATE_CART_DISCOUNT_CODES = /* GraphQL */ `
+  ${CART_PREAMBLE}
+  mutation UpdateCartDiscountCodes($cartId: ID!, $discountCodes: [String!]!) {
+    cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {
+      cart {
+        ...CartFields
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;

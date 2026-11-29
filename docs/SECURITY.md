@@ -29,7 +29,10 @@ than a runtime leak.
 | `SHOPIFY_WEBHOOK_SECRET`   | Server           | High. Lets an attacker forge cache invalidations.                                                |
 | `TRACKING_API_KEY`         | Server           | Medium. Billable API abuse.                                                                      |
 | `REVALIDATE_TOKEN`         | Server           | Medium. Cache-thrashing denial of service.                                                       |
-| Shopify Admin API token    | Server           | **Critical.** Full store control. Not used yet — keep it that way unless order lookup forces it. |
+| `SHOPIFY_CUSTOMER_CLIENT_ID` | Public by design | None. It travels in the authorization URL. Server-side only because nothing in the browser needs it. |
+| `SHOPIFY_CUSTOMER_CLIENT_SECRET` | Server       | High. Lets an attacker complete an OAuth handshake as this storefront.                           |
+| `SESSION_SECRET`           | Server           | **Critical.** Decrypts account session cookies, which carry live customer OAuth tokens. Rotating it signs everyone out, which is the correct response to any suspicion. |
+| `SHOPIFY_ADMIN_TOKEN`      | Server           | **Critical.** Full store control. Used only by `lib/loyalty/discount.ts` to mint one discount code. Scope it to `write_discounts` and nothing else. |
 
 Rotation: Shopify tokens rotate in the admin, Xendit keys in the Xendit
 dashboard. Rotate on any team change and on any suspicion. Nothing in the app

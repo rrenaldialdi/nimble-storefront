@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { hasLiveStore } from '@/lib/env';
+import { maxRedeemable, redemptionValue } from '@/lib/loyalty/rules';
 import { storefrontFetch } from './client';
 import { fixtureProducts } from './fixtures';
 import { ADD_CART_LINES, CREATE_CART, REMOVE_CART_LINES, UPDATE_CART_LINES } from './mutations';
@@ -57,6 +58,14 @@ async function runCartMutation(
 /** Serialised into a cookie. Kept minimal — prices are always recomputed. */
 export interface FixtureCartState {
   lines: { variantId: string; quantity: number }[];
+  /**
+   * Points the demo customer has put against this cart.
+   *
+   * Held here rather than computed, so the simulated redemption survives a
+   * quantity change the way a real discount code would: Shopify recalculates
+   * the allocation, and so does this.
+   */
+  redeemedPoints?: number;
 }
 
 export const EMPTY_FIXTURE_CART: FixtureCartState = { lines: [] };
@@ -89,16 +98,27 @@ export function buildFixtureCart(state: FixtureCartState): Cart {
 
   const subtotal = lines.reduce((sum, line) => sum + line.cost.total.amount, 0);
 
+  // The redemption is re-validated against the cart as it is now. A customer
+  // who redeemed against a bigger cart and then removed a line must not keep a
+  // discount worth more than the cart's own ceiling allows.
+  const requested = state.redeemedPoints ?? 0;
+  const allowed = subtotal > 0 ? maxRedeemable(requested, { amount: subtotal, currencyCode: 'IDR' }) : 0;
+  const value = redemptionValue(allowed);
+
   return {
     id: 'fixture-cart',
     // Deliberately empty: there is no checkout to send anyone to yet.
     checkoutUrl: '',
     totalQuantity: lines.reduce((sum, line) => sum + line.quantity, 0),
     lines,
+    discount:
+      allowed > 0
+        ? { code: 'POIN-DEMO', amount: value, points: allowed }
+        : null,
     cost: {
       subtotal: { amount: subtotal, currencyCode: 'IDR' },
       tax: null,
-      total: { amount: subtotal, currencyCode: 'IDR' },
+      total: { amount: Math.max(0, subtotal - value.amount), currencyCode: 'IDR' },
     },
   };
 }

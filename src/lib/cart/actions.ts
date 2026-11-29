@@ -1,8 +1,13 @@
 'use server';
 
-import { cookies } from 'next/headers';
 import { z } from 'zod';
 
+import {
+  readCartId,
+  readFixtureState,
+  writeCartId,
+  writeFixtureState,
+} from '@/lib/cart/state';
 import { hasLiveStore } from '@/lib/env';
 import {
   addCartLines,
@@ -10,11 +15,9 @@ import {
   applyFixtureUpdate,
   buildFixtureCart,
   createCart,
-  EMPTY_FIXTURE_CART,
   getCartById,
   removeCartLines,
   updateCartLines,
-  type FixtureCartState,
 } from '@/lib/shopify/cart';
 import type { Cart } from '@/lib/shopify/types';
 
@@ -31,18 +34,6 @@ import type { Cart } from '@/lib/shopify/types';
  * store is configured.
  */
 
-const LIVE_COOKIE = 'nimble_cart_id';
-const FIXTURE_COOKIE = 'nimble_cart_fixture';
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 14; // Shopify expires carts around 10 days.
-
-const cookieOptions = {
-  httpOnly: true,
-  sameSite: 'lax' as const,
-  secure: process.env.NODE_ENV === 'production',
-  path: '/',
-  maxAge: COOKIE_MAX_AGE,
-};
-
 /** Shopify global IDs only. Stops an arbitrary string reaching the API. */
 const variantIdSchema = z
   .string()
@@ -53,12 +44,6 @@ const variantIdSchema = z
 const quantitySchema = z.number().int().min(1).max(99);
 const lineIdSchema = z.string().min(1).max(200);
 
-const fixtureStateSchema = z.object({
-  lines: z
-    .array(z.object({ variantId: z.string().max(200), quantity: z.number().int().min(1).max(99) }))
-    .max(50),
-});
-
 export interface CartActionResult {
   ok: boolean;
   cart: Cart | null;
@@ -66,31 +51,12 @@ export interface CartActionResult {
   message?: string;
 }
 
-async function readFixtureState(): Promise<FixtureCartState> {
-  const store = await cookies();
-  const raw = store.get(FIXTURE_COOKIE)?.value;
-  if (!raw) return EMPTY_FIXTURE_CART;
-  try {
-    const parsed = fixtureStateSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : EMPTY_FIXTURE_CART;
-  } catch {
-    // A corrupted cookie is an empty cart, never a crash.
-    return EMPTY_FIXTURE_CART;
-  }
-}
-
-async function writeFixtureState(state: FixtureCartState): Promise<void> {
-  const store = await cookies();
-  store.set(FIXTURE_COOKIE, JSON.stringify(state), cookieOptions);
-}
-
 export async function getCart(): Promise<Cart | null> {
   if (!hasLiveStore()) {
     return buildFixtureCart(await readFixtureState());
   }
 
-  const store = await cookies();
-  const cartId = store.get(LIVE_COOKIE)?.value;
+  const cartId = await readCartId();
   if (!cartId) return null;
 
   try {
@@ -118,8 +84,7 @@ export async function addToCart(variantId: string, quantity = 1): Promise<CartAc
     return { ok: false, cart: null, message: 'invalid_variant' };
   }
 
-  const store = await cookies();
-  const cartId = store.get(LIVE_COOKIE)?.value;
+  const cartId = await readCartId();
   const line = { merchandiseId: parsedVariant.data, quantity: parsedQuantity.data };
 
   try {
@@ -131,14 +96,14 @@ export async function addToCart(variantId: string, quantity = 1): Promise<CartAc
       if (cartId) {
         const retry = await createCart([line]);
         if (retry.cart) {
-          store.set(LIVE_COOKIE, retry.cart.id, cookieOptions);
+          await writeCartId(retry.cart.id);
           return { ok: true, cart: retry.cart };
         }
       }
       return { ok: false, cart: null, message: 'unavailable' };
     }
 
-    store.set(LIVE_COOKIE, result.cart.id, cookieOptions);
+    await writeCartId(result.cart.id);
     return { ok: true, cart: result.cart };
   } catch {
     return { ok: false, cart: null, message: 'network' };
@@ -158,8 +123,7 @@ export async function updateCartLine(lineId: string, quantity: number): Promise<
     return { ok: true, cart: buildFixtureCart(next) };
   }
 
-  const store = await cookies();
-  const cartId = store.get(LIVE_COOKIE)?.value;
+  const cartId = await readCartId();
   if (!cartId) return { ok: false, cart: null, message: 'no_cart' };
 
   try {

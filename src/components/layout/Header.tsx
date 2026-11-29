@@ -95,6 +95,13 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </div>
 
             <Link
+              href={localePath(locale, '/account')}
+              className="meta hidden whitespace-nowrap hover:text-[var(--color-ink)] sm:inline"
+            >
+              {dict.account.title}
+            </Link>
+
+            <Link
               href={localePath(locale, '/track')}
               className="meta hidden whitespace-nowrap hover:text-[var(--color-ink)] lg:inline"
             >
@@ -128,6 +135,12 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             className="meta whitespace-nowrap hover:text-[var(--color-ink)]"
           >
             {dict.nav.track}
+          </Link>
+          <Link
+            href={localePath(locale, '/account')}
+            className="meta whitespace-nowrap hover:text-[var(--color-ink)] sm:hidden"
+          >
+            {dict.account.title}
           </Link>
         </nav>
       </div>
