@@ -61,7 +61,7 @@ export function ProductPurchase({ product, dict }: { product: Product; dict: Dic
 
   return (
     <div>
-      <p className="measure num text-[length:var(--text-title)] font-medium tracking-[-0.02em]">
+      <p className="measure mt-2 text-[length:var(--text-lead)] text-[var(--color-ink-soft)]">
         {activeVariant ? formatMoney(activeVariant.price) : null}
       </p>
 
@@ -112,7 +112,7 @@ export function ProductPurchase({ product, dict }: { product: Product; dict: Dic
         type="button"
         disabled={!canBuy}
         onClick={() => selectedVariant && add(selectedVariant.id)}
-        className="mt-4 w-full bg-[var(--color-ink)] px-6 py-4 font-medium text-[var(--color-paper)] transition-opacity disabled:cursor-not-allowed disabled:bg-[var(--color-paper-sunk)] disabled:text-[var(--color-ink-faint)]"
+        className="mt-4 w-full bg-[var(--color-ink)] px-6 py-4 text-[length:var(--text-meta)] font-medium tracking-[0.04em] text-[var(--color-paper)] uppercase transition-opacity disabled:cursor-not-allowed disabled:border disabled:border-[var(--color-rule-strong)] disabled:bg-transparent disabled:text-[var(--color-ink-faint)]"
       >
         {!product.availableForSale
           ? dict.product.soldOut

@@ -93,19 +93,19 @@ export function ProductGrid({
                 <span className="absolute inset-y-0 left-0 w-0 bg-[var(--color-signal)] transition-[width] duration-300 ease-out group-focus-within:w-full group-hover:w-full" />
               </div>
 
-              <div className="mt-3 flex items-baseline justify-between gap-3">
-                <span className="meta num">{String(index + 1).padStart(2, '0')}</span>
-                <span className="measure num text-[length:var(--text-meta)]">
-                  {formatMoneyRange(product.priceRange.min, product.priceRange.max)}
-                </span>
-              </div>
-
-              <h3 className="mt-1 text-[length:var(--text-row)] leading-snug font-medium tracking-[-0.01em]">
+              {/* Name, then colour, then price — the order a shopper reads a
+                  rail. The card used to lead with a row number, which told
+                  them their position in a list they had not asked to count. */}
+              <h3 className="mt-3 text-[length:var(--text-row)] leading-snug font-medium">
                 {product.title}
               </h3>
 
-              <p className="meta mt-1">
+              <p className="mt-0.5 text-[length:var(--text-meta)] text-[var(--color-ink-soft)]">
                 {[colour, inseam, use].filter(Boolean).join(' · ')}
+              </p>
+
+              <p className="measure mt-1.5 text-[length:var(--text-meta)]">
+                {formatMoneyRange(product.priceRange.min, product.priceRange.max)}
               </p>
             </Link>
           </li>

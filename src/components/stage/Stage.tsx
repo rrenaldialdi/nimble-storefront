@@ -62,13 +62,22 @@ function calloutsFor(product: Product, locale: Locale): Callout[] {
   ].filter((c): c is Callout => c !== null);
 }
 
-/** Where each annotation sits. Fixed, so they hold still while the model turns. */
+/**
+ * Where each annotation sits.
+ *
+ * Two columns, flush to the same gutter as the product name below and to the
+ * wordmark above — not scattered at percentages. They were previously at
+ * left-4%, left-6%, right-5% and right-7%, which is four different edges and
+ * reads as drift rather than as placement. Vertical positions alternate down
+ * the two columns so the eye moves in a zigzag past the garment instead of
+ * down one side of it.
+ */
 const SLOTS = [
-  'left-[4%] top-[34%] text-left',
-  'right-[5%] top-[46%] text-right',
-  'left-[6%] top-[62%] text-left',
-  'right-[7%] top-[70%] text-right',
-  'left-[9%] top-[22%] text-left',
+  'left-0 top-[26%] text-left',
+  'right-0 top-[38%] text-right',
+  'left-0 top-[54%] text-left',
+  'right-0 top-[66%] text-right',
+  'left-0 top-[80%] text-left',
 ];
 
 export function Stage({ products, locale }: { products: Product[]; locale: Locale }) {
@@ -101,12 +110,16 @@ export function Stage({ products, locale }: { products: Product[]; locale: Local
       {/* The wordmark. Set light and large, held to one side, so it reads as
           the name of the place rather than as a headline competing with the
           garment for the centre of the frame. */}
-      <span
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[12%] right-[4%] z-10 hidden text-[clamp(3rem,7vw,6.5rem)] leading-[0.85] font-light tracking-[-0.055em] text-[var(--color-ink)]/85 lg:block"
+        className="pointer-events-none absolute inset-x-0 top-[10%] z-10 hidden lg:block"
       >
-        NIMBLE
-      </span>
+        <div className="mx-auto max-w-[82rem] px-4 sm:px-6">
+          <span className="display block text-right text-[clamp(3rem,6.5vw,6rem)] leading-[0.85] font-normal text-[var(--color-ink)]/90">
+            NIMBLE
+          </span>
+        </div>
+      </div>
 
       <div className="relative flex-1">
         <div className="absolute inset-0">
@@ -129,16 +142,20 @@ export function Stage({ products, locale }: { products: Product[]; locale: Local
 
         {/* Annotations. Hidden below lg, where they would land on top of the
             garment instead of beside it. */}
-        <dl aria-hidden="true" className="pointer-events-none hidden lg:block">
-          {callouts.slice(0, SLOTS.length).map((callout, i) => (
-            <div key={callout.label} className={`absolute max-w-[15rem] ${SLOTS[i]}`}>
-              <dt className="meta text-[var(--color-ink-faint)]">{callout.label}</dt>
-              <dd className="measure mt-1 text-[length:var(--text-meta)] leading-snug text-[var(--color-ink)]/85">
-                {callout.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
+          <div className="relative mx-auto h-full max-w-[82rem] px-4 sm:px-6">
+            <dl>
+              {callouts.slice(0, SLOTS.length).map((callout, i) => (
+                <div key={callout.label} className={`absolute max-w-[14rem] ${SLOTS[i]}`}>
+                  <dt className="meta text-[var(--color-ink-faint)]">{callout.label}</dt>
+                  <dd className="measure mt-1 text-[length:var(--text-meta)] leading-snug text-[var(--color-ink)]/85">
+                    {callout.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
 
         {unsupported && (
           <div className="absolute inset-0 grid place-items-center px-6">
@@ -154,14 +171,13 @@ export function Stage({ products, locale }: { products: Product[]; locale: Local
       {/* Ground floor: who this is, what it costs, and the way in. */}
       <div className="relative z-10 mx-auto grid w-full max-w-[82rem] gap-6 px-4 pb-6 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
-          <p className="meta text-[var(--color-ink-faint)]">
-            {id ? 'Ruang Pas' : 'Fitting Room'} — {String(index + 1).padStart(2, '0')}/
-            {String(products.length).padStart(2, '0')}
-          </p>
-          <p className="mt-2 text-[length:var(--text-title)] leading-[1.05] font-medium tracking-[-0.03em]">
+          {/* No eyebrow above this name. "Fitting Room — 01/03" was a label
+              about the page, not about the garment, and it sat in the position
+              the eye reads first. */}
+          <p className="display text-[length:var(--text-title)] leading-[1.05] font-medium">
             {product.title}
           </p>
-          <p className="measure num mt-1 text-[var(--color-ink-soft)]">
+          <p className="measure mt-1.5 text-[var(--color-ink-soft)]">
             {formatMoney(product.priceRange.min)}
           </p>
 
@@ -204,7 +220,7 @@ export function Stage({ products, locale }: { products: Product[]; locale: Local
               type="button"
               onClick={() => setIndex(i)}
               aria-current={i === index ? 'true' : undefined}
-              className={`relative w-full pt-3 pr-3 text-left transition-colors ${
+              className={`relative w-full pt-3.5 pr-3 pb-1 text-left transition-colors ${
                 i === index
                   ? 'text-[var(--color-ink)]'
                   : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]'
@@ -216,10 +232,10 @@ export function Stage({ products, locale }: { products: Product[]; locale: Local
                   i === index ? 'bg-[var(--color-ink)]' : 'bg-[var(--color-rule-strong)]'
                 }`}
               />
-              <span className="meta num block text-[var(--color-ink-faint)]">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span className="mt-1 block text-[length:var(--text-meta)] leading-snug sm:text-[length:var(--text-body)]">
+              {/* Unnumbered. Three garments shown side by side are a choice,
+                  not a sequence, and 01/02/03 implied an order that does not
+                  exist. */}
+              <span className="block text-[length:var(--text-meta)] leading-snug sm:text-[length:var(--text-body)]">
                 {item.title}
               </span>
             </button>

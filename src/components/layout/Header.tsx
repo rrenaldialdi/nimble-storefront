@@ -42,9 +42,14 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   // The switcher must land on the same page in the other language.
   const { path: barePath } = stripLocale(pathname);
 
-  const links = [
+  // Browsing destinations live in ShopMenu. These are the small-screen
+  // fallback for it, and nothing else: Track Order is a utility and sits on
+  // the right with the language switch and the cart, where post-purchase
+  // things belong.
+  const compactLinks = [
     { href: '/shop', label: dict.nav.shop },
-    { href: '/track', label: dict.nav.track },
+    { href: '/shop?collection=new', label: locale === 'id' ? 'Baru' : 'New' },
+    { href: '/shop?collection=sale', label: locale === 'id' ? 'Diskon' : 'Sale' },
   ];
 
   return (
@@ -66,17 +71,8 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             <Wordmark />
           </Link>
 
-          <nav aria-label={dict.nav.menu} className="hidden items-center gap-5 sm:flex">
+          <nav aria-label={dict.nav.menu} className="hidden items-center sm:flex">
             <ShopMenu locale={locale} />
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={localePath(locale, link.href)}
-                className="meta whitespace-nowrap hover:text-[var(--color-ink)]"
-              >
-                {link.label}
-              </Link>
-            ))}
           </nav>
 
           <div className="ms-auto flex shrink-0 items-center gap-3 sm:gap-4">
@@ -98,6 +94,13 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               ))}
             </div>
 
+            <Link
+              href={localePath(locale, '/track')}
+              className="meta hidden whitespace-nowrap hover:text-[var(--color-ink)] lg:inline"
+            >
+              {dict.nav.track}
+            </Link>
+
             <button
               type="button"
               onClick={open}
@@ -105,18 +108,13 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               className="meta whitespace-nowrap hover:text-[var(--color-ink)]"
             >
               <span className="hidden sm:inline">{dict.nav.cart}</span>
-              <span className="num ms-0 text-[var(--color-ink)] sm:ms-1.5">
-                [{String(count).padStart(2, '0')}]
-              </span>
+              <span className="measure ms-0 text-[var(--color-ink)] sm:ms-1.5">({count})</span>
             </button>
           </div>
         </div>
 
-        <nav
-          aria-label={dict.nav.menu}
-          className="flex items-center gap-5 py-2 sm:hidden"
-        >
-          {links.map((link) => (
+        <nav aria-label={dict.nav.menu} className="flex items-center gap-5 py-2 lg:hidden">
+          {compactLinks.map((link) => (
             <Link
               key={link.href}
               href={localePath(locale, link.href)}
@@ -125,6 +123,12 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               {link.label}
             </Link>
           ))}
+          <Link
+            href={localePath(locale, '/track')}
+            className="meta whitespace-nowrap hover:text-[var(--color-ink)]"
+          >
+            {dict.nav.track}
+          </Link>
         </nav>
       </div>
     </header>

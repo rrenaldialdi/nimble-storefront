@@ -1,6 +1,52 @@
 @import 'tailwindcss';
 
 /**
+ * Typefaces.
+ *
+ * Inter, self-hosted and subset to the glyphs this storefront actually sets —
+ * 136KB for five cuts. Self-hosted rather than loaded from Google Fonts: it
+ * removes a third-party request from the critical path, it cannot break when a
+ * network blocks that host, and it is one fewer party seeing who visits.
+ *
+ * Inter Display is a real display cut, not the text face scaled up. Its tighter
+ * apertures and spacing are drawn for sizes above about 24px, which is where
+ * every heading on this site lives.
+ *
+ * `swap` because a storefront that shows nothing while a font loads is worse
+ * than one that reflows once.
+ */
+@font-face {
+  font-family: 'Nimble Sans';
+  src: url('/fonts/nimble-sans-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nimble Sans';
+  src: url('/fonts/nimble-sans-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nimble Sans';
+  src: url('/fonts/nimble-sans-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nimble Display';
+  src: url('/fonts/nimble-display-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nimble Display';
+  src: url('/fonts/nimble-display-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+/**
  * Pace Band design system.
  *
  * The world is a printed paper split chart: near-white stock, blue-black ink,
@@ -67,9 +113,13 @@
   --color-critical: oklch(0.52 0.2 27);
   --color-positive: oklch(0.5 0.13 150);
 
-  --font-sans:
-    var(--font-archivo, ui-sans-serif), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: var(--font-chivo-mono, ui-monospace), 'SF Mono', Menlo, Consolas, monospace;
+  /* One family. The site used to set most of its text in a monospace, which
+     reads as a technical costume rather than as a brand — and it is most of
+     why the page felt busier than the reference it is measured against.
+     Figures stay aligned through `tabular-nums`, which is a font feature, not
+     a second typeface. */
+  --font-sans: 'Nimble Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Nimble Display', 'Nimble Sans', ui-sans-serif, system-ui, sans-serif;
 
   /* Fluid scale. Display tops out well under the 6rem ceiling: this world is
      set in rows and rules, not in giant type. */
@@ -133,6 +183,7 @@
   }
 
   body {
+    font-family: var(--font-sans);
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -160,19 +211,28 @@
     font-feature-settings: 'tnum' 1;
   }
 
-  /* The measurement voice. Monospace here carries data, never atmosphere. */
+  /* Measured values: figures that must align in a column. The alignment comes
+     from the font feature, not from a monospace face. */
   .measure {
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    font-feature-settings: 'tnum' 1;
   }
 
+  /* Labels. Small, tracked, uppercase — the way a label is set on a garment
+     tag. Set in the page's own sans so it reads as the same voice at a
+     different volume. */
   .meta {
-    font-family: var(--font-mono);
     font-size: var(--text-meta);
+    font-weight: 500;
     letter-spacing: var(--tracking-meta);
     text-transform: uppercase;
     color: var(--color-ink-soft);
+  }
+
+  /* Headings take the display cut. */
+  .display {
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-display);
   }
 }
 

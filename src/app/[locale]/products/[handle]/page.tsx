@@ -107,10 +107,15 @@ export default async function ProductPage({
       value: product.composition,
     });
   }
-  const firstSku = product.variants.find((variant) => variant.sku)?.sku;
-  if (firstSku) {
-    specs.push({ label: dict.product.sku, value: firstSku.replace(/-[A-Z0-9]{1,4}$/, '') });
-  }
+  // The SKU is not a specification. Nobody chooses a short by its part number,
+  // and sitting it among fabric and inseam at equal weight made a seven-row
+  // table where five rows are what the customer is actually deciding on.
+  // It stays on the page — it is what a support conversation needs — but
+  // below the fold of the decision.
+  const firstSku = product.variants.find((variant) => variant.sku)?.sku?.replace(
+    /-[A-Z0-9]{1,4}$/,
+    '',
+  );
 
   return (
     <div className="mx-auto max-w-[82rem] px-4 sm:px-6">
@@ -140,7 +145,7 @@ export default async function ProductPage({
         </div>
 
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <h1 className="text-[length:var(--text-title)] leading-tight font-bold tracking-[var(--tracking-display)]">
+          <h1 className="display text-[length:var(--text-title)] leading-[1.1] font-medium">
             {product.title}
           </h1>
 
@@ -156,19 +161,28 @@ export default async function ProductPage({
           )}
 
           {specs.length > 0 && (
-            <section className="mt-10">
-              <h2 className="meta mb-1">{dict.product.specifications}</h2>
+            <section className="mt-12">
+              <h2 className="display mb-2 text-[length:var(--text-lead)] font-medium">
+                {dict.product.specifications}
+              </h2>
               <dl className="border-t border-[var(--color-rule)]">
                 {specs.map((spec) => (
                   <SpecRow key={spec.label} label={spec.label} value={spec.value} />
                 ))}
               </dl>
+              {firstSku && (
+                <p className="meta measure mt-3 text-[var(--color-ink-faint)]">
+                  {dict.product.sku} {firstSku}
+                </p>
+              )}
             </section>
           )}
 
           {product.care.length > 0 && (
-            <section className="mt-10">
-              <h2 className="meta mb-2">{locale === 'id' ? 'Perawatan' : 'Care'}</h2>
+            <section className="mt-12">
+              <h2 className="display mb-3 text-[length:var(--text-lead)] font-medium">
+                {locale === 'id' ? 'Perawatan' : 'Care'}
+              </h2>
               <ul className="max-w-[60ch] list-none space-y-1.5">
                 {product.care.map((line, index) => (
                   <li
@@ -185,7 +199,9 @@ export default async function ProductPage({
 
           {product.description && (
             <section className="mt-10">
-              <h2 className="meta mb-2">{dict.product.description}</h2>
+              <h2 className="display mb-3 text-[length:var(--text-lead)] font-medium">
+                {dict.product.description}
+              </h2>
               <p className="max-w-[65ch] leading-relaxed text-[var(--color-ink-soft)]">
                 {product.description}
               </p>

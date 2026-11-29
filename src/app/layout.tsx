@@ -1,6 +1,5 @@
 import type { Viewport } from 'next';
 
-import { archivo, chivoMono } from './fonts';
 import './globals.css';
 
 /**
@@ -25,8 +24,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="id"
-      className={`${archivo.variable} ${chivoMono.variable}`}
-      style={{ fontFamily: archivo.style.fontFamily }}
     >
       <body>{children}</body>
     </html>

@@ -144,7 +144,7 @@ export default async function ShopPage({
   return (
     <div className="mx-auto max-w-[82rem] px-4 sm:px-6">
       <header className="py-10 sm:py-12">
-        <h1 className="text-[length:var(--text-title)] font-bold tracking-[var(--tracking-display)]">
+        <h1 className="display text-[length:var(--text-title)] font-medium">
           {heading}
         </h1>
       </header>
@@ -156,7 +156,7 @@ export default async function ShopPage({
             aria-current={!activeCategory ? 'page' : undefined}
             className={
               !activeCategory
-                ? 'meta bg-[var(--color-ink)] px-3 py-1.5 text-[var(--color-paper)]'
+                ? 'meta border border-[var(--color-ink)] px-3 py-1.5 text-[var(--color-ink)]'
                 : 'meta border border-[var(--color-rule-strong)] px-3 py-1.5 hover:border-[var(--color-ink)]'
             }
           >

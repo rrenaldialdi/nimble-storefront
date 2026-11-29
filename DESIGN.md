@@ -45,6 +45,39 @@ are read off the brand's own product video: the race split, the gathered
 waistband, the panelled longsleeve. Captioned as a render, never as a
 photograph.
 
+## Typography
+
+One family: **Inter**, self-hosted and subset, with Inter Display for headings.
+136KB for five cuts, no third-party request.
+
+The site previously set most of its text — labels, prices, specs, navigation,
+captions — in a monospace. That is a technical costume, and it was most of why
+the page read busier than the reference it is measured against. Figures still
+align in columns; that comes from `tabular-nums`, a font feature, not a second
+typeface. Monospace survives nowhere.
+
+Three things are banned outright, each because it was here and each because it
+cost more than it gave:
+
+- **No eyebrow or kicker above a heading.** "Fitting Room — 01/03" sat in the
+  position the eye reads first and was a label about the page, not about the
+  garment.
+- **No section numbering unless the sequence carries information.** Three
+  garments side by side are a choice, not an order. Care steps are a sequence
+  and keep their numbers.
+- **No shadows.** A drop shadow on a white ground is the only soft edge on the
+  page and reads as a different material. Panels get a hairline.
+
+## Navigation
+
+Four destinations: Shop, New, Restock, Sale. Shop is one menu holding every
+audience and group; the edits sit beside it because shoppers arrive asking for
+them by name. Track Order is a post-purchase utility and lives on the right
+with the language switch and the cart.
+
+Menus browse, chips refine. The Shop menu stops at the group; category-level
+filtering lives on the shop page, so the menu never becomes forty links.
+
 Tokens live in `src/app/globals.css`. Change them there, not in components.
 
 ## Colour

@@ -69,18 +69,19 @@ export function SplitChart({
           its own labels for screen readers, so this is decorative. */}
       <div
         aria-hidden="true"
-        className="hidden grid-cols-[2.5rem_3.5rem_1fr_4rem_6rem_8rem] items-center gap-4 border-b border-[var(--color-rule)] px-2 py-2 sm:grid"
+        className="hidden grid-cols-[3.5rem_1fr_4rem_6rem_8rem] items-center gap-4 border-b border-[var(--color-rule)] px-2 py-2 sm:grid"
       >
-        <span className="meta">No</span>
         <span />
-        <span className="meta">Produk / Warna</span>
+        <span className="meta">
+          {locale === 'id' ? 'Produk / Warna' : 'Product / Colour'}
+        </span>
         <span className="meta text-end">{inseamLabel(locale)}</span>
         <span className="meta">{dict.product.use}</span>
-        <span className="meta text-end">Harga</span>
+        <span className="meta text-end">{locale === 'id' ? 'Harga' : 'Price'}</span>
       </div>
 
       <ul>
-        {products.map((product, index) => {
+        {products.map((product) => {
           const { attributes } = product;
           const colour = colourLabel(attributes.colorFamily);
           const useLabel = attributes.use
@@ -96,10 +97,8 @@ export function SplitChart({
 
               <Link
                 href={localePath(locale, `/products/${product.handle}`)}
-                className="grid grid-cols-[2rem_3rem_1fr_auto] items-center gap-3 px-2 py-3 sm:grid-cols-[2.5rem_3.5rem_1fr_4rem_6rem_8rem] sm:gap-4"
+                className="grid grid-cols-[3rem_1fr_auto] items-center gap-3 px-2 py-3 sm:grid-cols-[3.5rem_1fr_4rem_6rem_8rem] sm:gap-4"
               >
-                <span className="meta num">{String(index + 1).padStart(2, '0')}</span>
-
                 <span className="relative block aspect-4/5 w-full overflow-hidden bg-[var(--color-paper-sunk)]">
                   {product.featuredImage ? (
                     <Image

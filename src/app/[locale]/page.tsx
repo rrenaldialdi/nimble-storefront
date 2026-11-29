@@ -64,7 +64,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* Statement. One long sentence at reading size, with the load-bearing
           phrases given weight and one of them made a link. */}
       <section className="mx-auto max-w-[82rem] px-4 py-24 sm:px-6 sm:py-32">
-        <p className="max-w-[24ch] text-[length:var(--text-title)] leading-[1.18] font-medium tracking-[-0.025em] text-balance">
+        <p className="display max-w-[24ch] text-[length:var(--text-title)] leading-[1.18] font-medium text-balance">
           {id ? (
             <>
               Pelari nggak beli <span className="text-[var(--color-ink-faint)]">baju olahraga</span>
@@ -101,7 +101,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           rooms. */}
       <section id="index" className="mx-auto max-w-[82rem] scroll-mt-24 px-4 py-20 sm:px-6">
         <div className="flex items-baseline justify-between gap-4 border-t border-[var(--color-ink)] pt-3 pb-3">
-          <h2 className="meta">{dict.home.indexHeading}</h2>
+          <h2 className="display text-[length:var(--text-lead)] font-medium">{dict.home.indexHeading}</h2>
           <Link href={localePath(locale, '/shop')} className="meta hover:text-[var(--color-ink)]">
             {dict.nav.all} →
           </Link>
@@ -122,7 +122,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           numbers are real ones pulled from the brand's own listings. */}
       <section className="border-y border-[var(--color-rule)] bg-[var(--color-paper-sunk)]">
         <div className="mx-auto max-w-[82rem] px-4 py-16 sm:px-6">
-          <h2 className="meta mb-10">{id ? 'Bahan & Potongan' : 'Fabric & Cut'}</h2>
+          <h2 className="display mb-10 text-[length:var(--text-lead)] font-medium">{id ? 'Bahan & Potongan' : 'Fabric & Cut'}</h2>
           <dl className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {SPECS.map((spec) => (
               <div key={spec.value} className="border-t border-[var(--color-rule-strong)] pt-4">
@@ -140,7 +140,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* Care, as numbered steps. The brand's own words, from its listings. */}
       <section className="mx-auto max-w-[82rem] px-4 py-20 sm:px-6">
-        <h2 className="text-[length:var(--text-title)] font-bold tracking-[var(--tracking-display)]">
+        <h2 className="display text-[length:var(--text-title)] font-medium">
           {id ? 'Rawat yang benar, pakai lebih lama.' : 'Care for it properly, wear it longer.'}
         </h2>
         <ol className="mt-10 border-t border-[var(--color-rule)]">
@@ -177,7 +177,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             { figure: '32', label: id ? 'bulan berjualan' : 'months trading' },
           ].map((stat) => (
             <div key={stat.figure}>
-              <p className="measure num text-[length:var(--text-display)] leading-none font-bold tracking-[var(--tracking-display)]">
+              <p className="display measure text-[length:var(--text-display)] leading-none font-medium">
                 {stat.figure}
               </p>
               <p className="meta mt-3">{stat.label}</p>
@@ -197,7 +197,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           above it. */}
       <section className="border-t border-[var(--color-rule)]">
         <div className="mx-auto flex max-w-[82rem] flex-wrap items-center justify-between gap-6 px-4 py-20 sm:px-6">
-          <p className="max-w-[18ch] text-[length:var(--text-title)] leading-[1.1] font-medium tracking-[-0.03em]">
+          <p className="display max-w-[18ch] text-[length:var(--text-title)] leading-[1.1] font-medium">
             {id ? 'Pilih panjangmu.' : 'Pick your length.'}
           </p>
           <Link
